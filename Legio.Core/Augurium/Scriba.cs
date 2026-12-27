@@ -7,7 +7,7 @@ namespace Legio.Core.Augurium;
 /// <summary>
 /// Scriba (The Scribe).
 /// Lock-free, zero-allocation per-Cohort strategy table using a SeqLock per 64-byte padded slot.
-/// Guarantees 100% tear-free reads of the 16-byte Strategia struct without locks or heap allocations.
+/// Guarantees 100% tear-free reads of the 24-byte Strategia struct without locks or heap allocations.
 /// </summary>
 public sealed class Scriba
 {
@@ -76,7 +76,7 @@ public sealed class Scriba
 
             Strategia copy = slot.Value;
 
-            // Prevent reading seq2 before copying all 16 bytes of Strategia (critical on ARM64 and JIT).
+            // Prevent reading seq2 before copying all 24 bytes of Strategia (critical on ARM64 and JIT).
             Interlocked.MemoryBarrier();
             long seq2 = Volatile.Read(ref slot.Sequence);
 
@@ -86,7 +86,8 @@ public sealed class Scriba
     }
 
     /// <summary>
-    /// Publishes a new strategy for a specific cohort slot. Single writer (Sanctum thread).
+    /// Publishes a new strategy for a specific cohort slot.
+    /// Multi-writer safe via lock-free odd-sequence CAS claim; readers remain wait-free.
     /// </summary>
     public void Scribere(int cohortSlot, in Strategia novaStrategia)
     {
@@ -94,10 +95,19 @@ public sealed class Scriba
             return;
 
         ref StrategySlot slot = ref _slots[cohortSlot];
-        long seq = slot.Sequence;
+        var spin = new SpinWait();
+        long seq;
 
-        // Odd sequence signals write-in-progress with full barrier before mutating Value.
-        Interlocked.Exchange(ref slot.Sequence, seq + 1);
+        // Claim exclusive write turn by transitioning even sequence -> odd sequence atomically.
+        while (true)
+        {
+            seq = Volatile.Read(ref slot.Sequence);
+            if ((seq & 1L) == 0 && Interlocked.CompareExchange(ref slot.Sequence, seq + 1, seq) == seq)
+                break;
+            spin.SpinOnce();
+        }
+
+        Interlocked.MemoryBarrier();
         slot.Value = novaStrategia;
 
         // Release store to even sequence makes the new Value atomically visible.

@@ -132,10 +132,33 @@ type OraculumEngine(maxCohorts: int, model: OraculumModel, maxThreads: int, init
 
                 if w.TotalItems > 0L && w.TotalTicks > 0L then
                     let samples = float (max 1 w.SampleCount)
+                    let activeW = float (max 1 w.MaxActiveWorkers)
                     let meanUnitNs = max 0.01 ((float w.TotalTicks * nsPerTick) / float w.TotalItems)
                     let meanDurUs = (float w.TotalTicks * nsPerTick) / (1000.0 * samples)
                     let maxDurUs = max 0.01 ((float w.MaxDurationTicks * nsPerTick) / 1000.0)
-                    let imbalance = FuzzyMath.clampFloat (maxDurUs / max 0.01 meanDurUs) 1.0 10.0
+
+                    // Mean wall-clock phase duration across the window: E[DurationTicks + BarrierWaitTicks].
+                    // Resistant to single-frame OS preemption outliers across multi-frame windows, while falling back
+                    // to maxDurUs on synthetic 1-frame inputs that omit BarrierWaitTicks.
+                    let meanPhaseWallUs =
+                        max 0.01 ((float (w.TotalTicks + w.TotalBarrierWaitTicks) * nsPerTick) / (1000.0 * samples))
+                    let effectiveFrameWallUs =
+                        if samples <= activeW * 1.5 && w.TotalBarrierWaitTicks = 0L then
+                            maxDurUs
+                        else
+                            meanPhaseWallUs
+
+                    // Within-frame straggler imbalance: (TotalTicks + TotalBarrierWaitTicks) / TotalTicks = E[D_max] / E[D_mean]
+                    // avoids misclassifying a 1-frame OS scheduler interrupt out of 100 uniform frames as permanent skew.
+                    let barrierImbalance =
+                        (float w.TotalTicks + float w.TotalBarrierWaitTicks) / max 1.0 (float w.TotalTicks)
+                    let peakRatio = maxDurUs / max 0.01 meanDurUs
+                    let rawImbalance =
+                        if samples <= activeW * 1.5 then
+                            max barrierImbalance peakRatio
+                        else
+                            max barrierImbalance (min (1.0 + 0.15 * (peakRatio - 1.0)) (barrierImbalance * 1.35))
+                    let imbalance = FuzzyMath.clampFloat rawImbalance 1.0 10.0
 
                     // Option A.1: Fraction of total worker phase time wasted idling at barrier for stragglers.
                     let totalPhaseWorkAndWait = float w.TotalTicks + float w.TotalBarrierWaitTicks
@@ -156,8 +179,8 @@ type OraculumEngine(maxCohorts: int, model: OraculumModel, maxThreads: int, init
                     let contentionRate = float w.TotalContentions / contentionDenom
                     let procCpu = FuzzyMath.clampFloat (max sysProcCpu (w.AvgCpuPressure / samples)) 0.0 1.0
                     let frameItems = max 1 w.MaxTotalCohortItems
-                    // Unbiased wall-clock frame throughput (items / us): invariant to ThreadCount and Trecenarius window clipping.
-                    let throughput = float frameItems / max 1.0 maxDurUs
+                    // Unbiased mean wall-clock frame throughput (items / us): invariant to ThreadCount and outlier spikes.
+                    let throughput = float frameItems / max 1.0 effectiveFrameWallUs
 
                     let mutable features =
                         WindowFeatures(

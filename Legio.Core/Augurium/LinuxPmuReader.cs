@@ -108,11 +108,13 @@ internal sealed unsafe class LinuxPmuReader : IDisposable
 
     private static int OpenHardwareCounter(long sysPerfEventOpen, ulong config)
     {
+        // PERF_ATTR_SIZE_VER0 = 64 bytes: universally supported across all Linux kernels >= 2.6.31.
+        const uint PerfAttrSizeVer0 = 64u;
         byte* attr = stackalloc byte[128];
         new Span<byte>(attr, 128).Clear();
 
         *(uint*)(attr + 0) = PerfTypeHardware;
-        *(uint*)(attr + 4) = 128u;
+        *(uint*)(attr + 4) = PerfAttrSizeVer0;
         *(ulong*)(attr + 8) = config;
         *(ulong*)(attr + 40) = PerfAttrFlagsInheritUser;
 

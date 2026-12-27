@@ -416,8 +416,30 @@ public sealed class Centurio : IDisposable
     {
         float cpuPressure = frame.CpuPressure;
         int frameItemCount = frame.ItemCount;
-        int activeWorkers = frame.MaxActiveThreads;
-        long waitPerCohort = _touchedCount > 1 ? phaseBarrierWaitTicks / _touchedCount : phaseBarrierWaitTicks;
+        int fallbackActiveWorkers = frame.MaxActiveThreads;
+
+        // Compute total ticks executed on multi-threaded cohorts in this phase so barrier wait is attributed
+        // proportionally to cohorts that actually synchronize across multiple workers (never polluting 1-thread micro-cohorts).
+        long multiThreadPhaseTicks = 0;
+        if (phaseBarrierWaitTicks > 0 && _touchedCount > 1)
+        {
+            for (int i = 0; i < _touchedCount; i++)
+            {
+                int slot = _touchedSlots[i];
+                int cohortActive = fallbackActiveWorkers;
+                for (int k = 0; k < frameItemCount; k++)
+                {
+                    if (frame.Items[k].CohortSlot == slot)
+                    {
+                        cohortActive = frame.Items[k].ActiveThreads;
+                        break;
+                    }
+                }
+
+                if (cohortActive > 1)
+                    multiThreadPhaseTicks += _cohortTicks[slot];
+            }
+        }
 
         for (int i = 0; i < _touchedCount; i++)
         {
@@ -436,19 +458,39 @@ public sealed class Centurio : IDisposable
                 continue;
 
             int totalCohortItems = items;
+            int cohortActiveWorkers = fallbackActiveWorkers;
             for (int k = 0; k < frameItemCount; k++)
             {
                 if (frame.Items[k].CohortSlot == slot)
                 {
                     totalCohortItems = frame.Items[k].TotalItems;
+                    cohortActiveWorkers = frame.Items[k].ActiveThreads;
                     break;
                 }
+            }
+
+            long attributedBarrierWait;
+            if (cohortActiveWorkers <= 1)
+            {
+                attributedBarrierWait = 0;
+            }
+            else if (_touchedCount <= 1 || phaseBarrierWaitTicks <= 0)
+            {
+                attributedBarrierWait = phaseBarrierWaitTicks;
+            }
+            else if (multiThreadPhaseTicks > 0)
+            {
+                attributedBarrierWait = (long)((double)phaseBarrierWaitTicks * ticks / multiThreadPhaseTicks);
+            }
+            else
+            {
+                attributedBarrierWait = phaseBarrierWaitTicks / _touchedCount;
             }
 
             var tessera = new Tessera
             {
                 DurationTicks = ticks,
-                BarrierWaitTicks = waitPerCohort,
+                BarrierWaitTicks = attributedBarrierWait,
                 FirstHalfTicks = firstHalf,
                 SecondHalfTicks = secondHalf,
                 ItemCount = items,
@@ -458,7 +500,7 @@ public sealed class Centurio : IDisposable
                 StealCount = phaseSteals,
                 ContentionCount = phaseContentions,
                 CpuPressure = cpuPressure,
-                ActiveWorkers = activeWorkers
+                ActiveWorkers = cohortActiveWorkers
             };
 
             _trecenarius.Report(in tessera);

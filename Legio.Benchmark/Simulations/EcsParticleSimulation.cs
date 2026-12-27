@@ -264,6 +264,28 @@ public sealed class EcsParticleSimulation
         });
     }
 
+    public void RunParallelForEach()
+    {
+        BaselineSchedulers.ForEachPartitioned(ParticleCount, StepForce);
+        BaselineSchedulers.ForEachPartitioned(ParticleCount, StepPressure);
+        BaselineSchedulers.ForEachPartitioned(ParticleCount, StepIntegrate);
+        BaselineSchedulers.ForEachPartitioned(ParticleCount, StepBoundsAndEnergy);
+    }
+
+    public void RunTaskDag()
+    {
+        BaselineSchedulers.RunTaskPhase(ParticleCount, StepForce, ParticleCount, StepPressure);
+        BaselineSchedulers.RunTaskPhase(ParticleCount, StepIntegrate);
+        BaselineSchedulers.RunTaskPhase(ParticleCount, StepBoundsAndEnergy);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        BaselineSchedulers.RunThreadPoolPhase(ParticleCount, StepForce, ParticleCount, StepPressure);
+        BaselineSchedulers.RunThreadPoolPhase(ParticleCount, StepIntegrate);
+        BaselineSchedulers.RunThreadPoolPhase(ParticleCount, StepBoundsAndEnergy);
+    }
+
     private sealed class GravityAndVortexCohort(int id, EcsParticleSimulation sim) : PriorPilus(id)
     {
         protected override int GetTotalItemCount() => sim.ParticleCount;

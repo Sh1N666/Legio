@@ -15,10 +15,11 @@ public sealed class Trecenarius
     private readonly Tessera[] _windowBuffer;
     private readonly int _windowCapacity;
 
-    public Trecenarius(int bufferCapacity = 4096, int windowCapacity = 512)
+    public Trecenarius(int bufferCapacity = 4096, int windowCapacity = 0)
     {
         InputBuffer = new Circulus(bufferCapacity);
-        _windowCapacity = Math.Max(32, windowCapacity);
+        int resolvedWindow = windowCapacity > 0 ? windowCapacity : Math.Min(bufferCapacity, 4096);
+        _windowCapacity = Math.Max(32, resolvedWindow);
         _windowBuffer = new Tessera[_windowCapacity];
     }
 

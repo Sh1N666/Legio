@@ -52,6 +52,7 @@ public sealed class Legatus : IDisposable
     private readonly int[] _phaseOffsets;
     private int _cohortCount;
     private int _gradusCount;
+    private bool _consiliumDirty;
 
     private long _frameCounter;
     private bool _disposed;
@@ -87,6 +88,10 @@ public sealed class Legatus : IDisposable
         _config = config ?? throw new ArgumentNullException(nameof(config));
         if (_config.MaxCohorts <= 0)
             throw new ArgumentOutOfRangeException(nameof(config), "MaxCohorts must be positive.");
+        if (_config.OptioCapacity < 2 || (_config.OptioCapacity & (_config.OptioCapacity - 1)) != 0)
+            throw new ArgumentOutOfRangeException(nameof(config), "OptioCapacity must be a power of 2 and at least 2.");
+        if (_config.CirculusCapacity < 2 || (_config.CirculusCapacity & (_config.CirculusCapacity - 1)) != 0)
+            throw new ArgumentOutOfRangeException(nameof(config), "CirculusCapacity must be a power of 2 and at least 2.");
 
         _topologia = Mensor.Result;
 
@@ -162,6 +167,7 @@ public sealed class Legatus : IDisposable
         cohors.Slot = slot;
         _tabularium[slot] = cohors;
         _commanders[slot] = cohors.Commander;
+        _consiliumDirty = true;
     }
 
     /// <summary>
@@ -173,6 +179,7 @@ public sealed class Legatus : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
+        _consiliumDirty = false;
         _gradusCount = 0;
         if (_cohortCount == 0)
             return;
@@ -236,6 +243,11 @@ public sealed class Legatus : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
+        if (_consiliumDirty && _cohortCount > 0)
+        {
+            ConstructConsilium();
+        }
+
         long frameIndex = ++_frameCounter;
         int stride = _config.TelemetrySampleStride <= 1 ? 1 : _config.TelemetrySampleStride;
         bool recordTelemetry = (frameIndex % stride) == 0;
@@ -250,7 +262,7 @@ public sealed class Legatus : IDisposable
             long nextEpoch = _phaseEpoch.Value + 1;
             int ringSlot = (int)(nextEpoch & EpochRingMask);
 
-            // Safety guard: ensure no preempted worker still references this ring slot from 8 epochs ago.
+            // Safety guard: ensure no preempted worker still references this ring slot from 64 epochs ago.
             long staleEpoch = nextEpoch - EpochRingSize;
             if (staleEpoch > 0)
             {
@@ -364,7 +376,13 @@ public sealed class Legatus : IDisposable
     /// <summary>
     /// Diagnostic helper: returns the phase index assigned to the cohort at registration index <paramref name="slot"/>.
     /// </summary>
-    public int GetCohortPhase(int slot) => _tabularium[slot].PhaseIndex;
+    public int GetCohortPhase(int slot)
+    {
+        if ((uint)slot >= (uint)_cohortCount)
+            throw new ArgumentOutOfRangeException(nameof(slot));
+
+        return _tabularium[slot].PhaseIndex;
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal IPriorPilus GetCommander(int cohortSlot) => _commanders[cohortSlot];
@@ -380,8 +398,12 @@ public sealed class Legatus : IDisposable
         var spin = new SpinWait();
         for (int i = 1; i < _centurions.Length; i++)
         {
-            while (_centurions[i].ActiveEpoch == staleEpoch)
+            while (true)
             {
+                long active = _centurions[i].ActiveEpoch;
+                if (active <= 0 || active > staleEpoch || ((active ^ staleEpoch) & EpochRingMask) != 0)
+                    break;
+
                 spin.SpinOnce(sleep1Threshold: -1);
             }
         }

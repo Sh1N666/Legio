@@ -76,9 +76,28 @@ public sealed class MandelbrotDeepZoomSimulation
 
     public void RunParallelFor()
     {
-        Parallel.For(0, PixelCount, i => ExecuteFractalRange(i, 1));
-        Parallel.For(0, PixelCount, i => ExecuteToneMapRange(i, 1));
-        Parallel.For(0, Height, y => ExecuteRowExposureRange(y, 1));
+        BaselineSchedulers.ForChunked(PixelCount, 128, ExecuteFractalRange);
+        BaselineSchedulers.ForChunked(PixelCount, 1024, ExecuteToneMapRange);
+        ExecuteRowExposureRange(0, Height);
+    }
+
+    public void RunParallelForEach()
+    {
+        BaselineSchedulers.ForEachPartitioned(PixelCount, ExecuteFractalRange);
+        BaselineSchedulers.ForEachPartitioned(PixelCount, ExecuteToneMapRange);
+        BaselineSchedulers.ForEachPartitioned(Height, ExecuteRowExposureRange);
+    }
+
+    public void RunTaskDag()
+    {
+        BaselineSchedulers.RunTaskPhase(PixelCount, ExecuteFractalRange);
+        BaselineSchedulers.RunTaskPhase(PixelCount, ExecuteToneMapRange, Height, ExecuteRowExposureRange);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        BaselineSchedulers.RunThreadPoolPhase(PixelCount, ExecuteFractalRange);
+        BaselineSchedulers.RunThreadPoolPhase(PixelCount, ExecuteToneMapRange, Height, ExecuteRowExposureRange);
     }
 
     private void ExecuteFractalRange(int start, int length)

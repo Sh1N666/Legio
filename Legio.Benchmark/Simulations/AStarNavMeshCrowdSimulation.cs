@@ -362,6 +362,24 @@ public sealed class AStarNavMeshCrowdSimulation
         });
     }
 
+    public void RunParallelForEach()
+    {
+        BaselineSchedulers.ForEachPartitioned(AgentCount, StepPathfinding);
+        BaselineSchedulers.ForEachPartitioned(AgentCount, StepSteeringOutput);
+    }
+
+    public void RunTaskDag()
+    {
+        BaselineSchedulers.RunTaskPhase(AgentCount, StepPathfinding);
+        BaselineSchedulers.RunTaskPhase(AgentCount, StepSteeringOutput);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        BaselineSchedulers.RunThreadPoolPhase(AgentCount, StepPathfinding);
+        BaselineSchedulers.RunThreadPoolPhase(AgentCount, StepSteeringOutput);
+    }
+
     private sealed class AStarScratch
     {
         public readonly int[] VisitedStamp;

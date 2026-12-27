@@ -24,7 +24,7 @@ public struct TaskUnit
     public int Length;
 
     /// <summary>
-    /// Ring slot (epoch & 7) of the PhaseFrame that owns this chunk.
+    /// Ring slot (epoch &amp; 63) of the PhaseFrame that owns this chunk.
     /// Ensures completion accounting always credits the exact owning phase.
     /// </summary>
     public int PhaseSlot;

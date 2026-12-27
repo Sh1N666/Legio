@@ -43,7 +43,10 @@ type OrderedFuzzyNumber =
 
     /// +1.0 for positive orientation (rising trend), -1.0 for negative orientation (falling trend).
     member this.Orientation() =
-        if this.G0 >= this.F0 then 1.0 else -1.0
+        if this.G0 > this.F0 then 1.0
+        elif this.G0 < this.F0 then -1.0
+        elif this.G1 >= this.F1 then 1.0
+        else -1.0
 
     /// Support width |G0 - F0| capturing uncertainty spread.
     member this.Spread() =
@@ -87,10 +90,14 @@ module internal FuzzyMath =
         else (x - a) / max 1e-9 (b - a)
 
     let computeBatchBounds (frameItems: int) (activeThreads: int) : struct (int * int) =
-        let minBatch = min 16 (max 1 frameItems)
-        let desiredMaxForStealing = max minBatch (frameItems / max 1 (activeThreads * 4))
-        let maxBatch = max minBatch (min frameItems desiredMaxForStealing)
-        struct (minBatch, maxBatch)
+        let safeItems = max 1 frameItems
+        if activeThreads <= 1 then
+            struct (safeItems, safeItems)
+        else
+            let minBatch = min 16 safeItems
+            let desiredMaxForStealing = max minBatch (safeItems / (activeThreads * 4))
+            let maxBatch = max minBatch (min safeItems desiredMaxForStealing)
+            struct (minBatch, maxBatch)
 
     /// Computes safe thread count honoring workload size, EXTERNAL CPU contention (Option A.3),
     /// and hardware PMU memory-bandwidth saturation (Option A.2) without self-oscillating on own CPU load.

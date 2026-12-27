@@ -255,6 +255,28 @@ public sealed class DynamicLoadWaveSimulation
         });
     }
 
+    public void RunParallelForEach()
+    {
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepAmbientPhysics);
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepDynamicHazard);
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepMergeAndIntegrate);
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepMetricsAndClamp);
+    }
+
+    public void RunTaskDag()
+    {
+        BaselineSchedulers.RunTaskPhase(EntityCount, StepAmbientPhysics, EntityCount, StepDynamicHazard);
+        BaselineSchedulers.RunTaskPhase(EntityCount, StepMergeAndIntegrate);
+        BaselineSchedulers.RunTaskPhase(EntityCount, StepMetricsAndClamp);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        BaselineSchedulers.RunThreadPoolPhase(EntityCount, StepAmbientPhysics, EntityCount, StepDynamicHazard);
+        BaselineSchedulers.RunThreadPoolPhase(EntityCount, StepMergeAndIntegrate);
+        BaselineSchedulers.RunThreadPoolPhase(EntityCount, StepMetricsAndClamp);
+    }
+
     private sealed class DelegateCohort(int id, Func<int> countProvider, Action<int, int> kernel) : PriorPilus(id)
     {
         protected override int GetTotalItemCount() => countProvider();

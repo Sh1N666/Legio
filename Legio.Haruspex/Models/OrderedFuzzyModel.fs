@@ -43,11 +43,13 @@ type internal OrderedFuzzyModel(maxCohorts: int) =
         else
             let alpha = 0.30
             let costRising = f.MeanUnitNs >= st.LastUnitNs
+            let costLo = min f.MinUnitNs st.LastUnitNs
+            let costHi = max f.MaxUnitNs st.LastUnitNs
             let struct (newF0, newF1, newG1, newG0) =
                 if costRising then
-                    struct (f.MinUnitNs, st.LastUnitNs, f.MeanUnitNs, f.MaxUnitNs)
+                    struct (costLo, st.LastUnitNs, f.MeanUnitNs, costHi)
                 else
-                    struct (f.MaxUnitNs, st.LastUnitNs, f.MeanUnitNs, f.MinUnitNs)
+                    struct (costHi, st.LastUnitNs, f.MeanUnitNs, costLo)
 
             st.CostOfn <- OrderedFuzzyNumber(
                 (1.0 - alpha) * st.CostOfn.F0 + alpha * newF0,
@@ -88,18 +90,25 @@ type internal OrderedFuzzyModel(maxCohorts: int) =
             let tpTrend   = st.ThroughputOfn.Orientation()
             let bwTrend   = st.BarrierWaitOfn.Orientation()
 
-            if tpTrend < 0.0 then
+            let tpRelDelta = (f.Throughput - st.LastThroughput) / (max 1e-6 st.LastThroughput)
+            if tpTrend < 0.0 && tpRelDelta < -0.02 then
                 st.StepSign <- -st.StepSign
 
             let spreadRatio = FuzzyMath.clampFloat (st.CostOfn.Spread() / (abs (st.CostOfn.Defuzzify()) + 1e-6)) 0.05 1.0
 
+            let stepGain =
+                if abs tpRelDelta > 0.015 then 1.0
+                else 0.10
+
             let trendMultiplier =
-                if costTrend > 0.0 || f.Imbalance > 1.4 || (bwTrend > 0.0 && f.BarrierWaitRatio > 0.18) then
+                if f.Imbalance > 1.45 || (bwTrend > 0.0 && f.BarrierWaitRatio > 0.18) then
                     1.0 - 0.14 * spreadRatio
                 elif f.ContentionRate > 0.35 then
                     1.0 + 0.18 * spreadRatio
+                elif costTrend > 0.0 && tpTrend < 0.0 && tpRelDelta < -0.02 then
+                    1.0 + 0.10 * st.StepSign * spreadRatio
                 else
-                    1.0 + 0.08 * st.StepSign * spreadRatio
+                    1.0 + 0.08 * st.StepSign * spreadRatio * stepGain
 
             st.TargetUs <- FuzzyMath.clampFloat (st.TargetUs * trendMultiplier) 30.0 1800.0
             st.LastUnitNs <- f.MeanUnitNs

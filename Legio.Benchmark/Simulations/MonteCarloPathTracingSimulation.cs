@@ -402,6 +402,24 @@ public sealed class MonteCarloPathTracingSimulation
         });
     }
 
+    public void RunParallelForEach()
+    {
+        BaselineSchedulers.ForEachPartitioned(PixelCount, StepPathTrace);
+        BaselineSchedulers.ForEachPartitioned(PixelCount, StepDenoiseAndToneMap);
+    }
+
+    public void RunTaskDag()
+    {
+        BaselineSchedulers.RunTaskPhase(PixelCount, StepPathTrace);
+        BaselineSchedulers.RunTaskPhase(PixelCount, StepDenoiseAndToneMap);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        BaselineSchedulers.RunThreadPoolPhase(PixelCount, StepPathTrace);
+        BaselineSchedulers.RunThreadPoolPhase(PixelCount, StepDenoiseAndToneMap);
+    }
+
     private sealed class DelegateCohort(int id, Func<int> countProvider, Action<int, int> kernel) : PriorPilus(id)
     {
         protected override int GetTotalItemCount() => countProvider();

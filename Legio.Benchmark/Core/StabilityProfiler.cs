@@ -51,6 +51,9 @@ internal static class StabilityProfiler
                 fastFrames, serialFast, maxCohorts: 8, initialBatch: 512, stride: 2, inspectSlot: 0,
                 () => { var s = new EcsParticleSimulation(65_536); return () => s.RunSerial(); },
                 () => { var s = new EcsParticleSimulation(65_536); return () => s.RunParallelFor(); },
+                () => { var s = new EcsParticleSimulation(65_536); return () => s.RunParallelForEach(); },
+                () => { var s = new EcsParticleSimulation(65_536); return () => s.RunTaskDag(); },
+                () => { var s = new EcsParticleSimulation(65_536); return () => s.RunThreadPoolQueue(); },
                 leg => { var s = new EcsParticleSimulation(65_536); s.RegisterAll(leg); return leg.ExecuteFrame; });
 
             RunScenario(
@@ -58,6 +61,9 @@ internal static class StabilityProfiler
                 heavyFrames, serialHeavy, maxCohorts: 4, initialBatch: 256, stride: 1, inspectSlot: 0,
                 () => { var s = new RaymarchSdfSimulation(0, 320, 180); return () => s.RunSerial(); },
                 () => { var s = new RaymarchSdfSimulation(0, 320, 180); return () => s.RunParallelFor(); },
+                () => { var s = new RaymarchSdfSimulation(0, 320, 180); return () => s.RunParallelForEach(); },
+                () => { var s = new RaymarchSdfSimulation(0, 320, 180); return () => s.RunTaskDag(); },
+                () => { var s = new RaymarchSdfSimulation(0, 320, 180); return () => s.RunThreadPoolQueue(); },
                 leg => { var s = new RaymarchSdfSimulation(0, 320, 180); s.Register(leg); return leg.ExecuteFrame; });
 
             RunScenario(
@@ -65,6 +71,9 @@ internal static class StabilityProfiler
                 fastFrames, serialFast, maxCohorts: 16, initialBatch: 512, stride: 2, inspectSlot: 0,
                 () => { var s = new GameEngineDagSimulation(32_768); return () => s.RunSerial(); },
                 () => { var s = new GameEngineDagSimulation(32_768); return () => s.RunParallelFor(); },
+                () => { var s = new GameEngineDagSimulation(32_768); return () => s.RunParallelForEach(); },
+                () => { var s = new GameEngineDagSimulation(32_768); return () => s.RunTaskDag(); },
+                () => { var s = new GameEngineDagSimulation(32_768); return () => s.RunThreadPoolQueue(); },
                 leg => { var s = new GameEngineDagSimulation(32_768); s.RegisterAll(leg); return leg.ExecuteFrame; });
 
             RunScenario(
@@ -72,6 +81,9 @@ internal static class StabilityProfiler
                 medFrames, serialFast, maxCohorts: 8, initialBatch: 512, stride: 2, inspectSlot: 2,
                 () => { var s = new BoidsSpatialFlockingSimulation(32_768); return () => s.RunSerial(); },
                 () => { var s = new BoidsSpatialFlockingSimulation(32_768); return () => s.RunParallelFor(); },
+                () => { var s = new BoidsSpatialFlockingSimulation(32_768); return () => s.RunParallelForEach(); },
+                () => { var s = new BoidsSpatialFlockingSimulation(32_768); return () => s.RunTaskDag(); },
+                () => { var s = new BoidsSpatialFlockingSimulation(32_768); return () => s.RunThreadPoolQueue(); },
                 leg => { var s = new BoidsSpatialFlockingSimulation(32_768); s.RegisterAll(leg); return leg.ExecuteFrame; });
 
             RunScenario(
@@ -79,6 +91,9 @@ internal static class StabilityProfiler
                 heavyFrames, serialHeavy, maxCohorts: 4, initialBatch: 32, stride: 1, inspectSlot: 0,
                 () => { var s = new AStarNavMeshCrowdSimulation(2_048); return () => s.RunSerial(); },
                 () => { var s = new AStarNavMeshCrowdSimulation(2_048); return () => s.RunParallelFor(); },
+                () => { var s = new AStarNavMeshCrowdSimulation(2_048); return () => s.RunParallelForEach(); },
+                () => { var s = new AStarNavMeshCrowdSimulation(2_048); return () => s.RunTaskDag(); },
+                () => { var s = new AStarNavMeshCrowdSimulation(2_048); return () => s.RunThreadPoolQueue(); },
                 leg => { var s = new AStarNavMeshCrowdSimulation(2_048); s.RegisterAll(leg); return leg.ExecuteFrame; });
         }
 
@@ -94,6 +109,9 @@ internal static class StabilityProfiler
                 brutalFrames, serialBrutal, maxCohorts: 4, initialBatch: 128, stride: 1, inspectSlot: 0,
                 () => { var s = new MonteCarloPathTracingSimulation(); return () => s.RunSerial(); },
                 () => { var s = new MonteCarloPathTracingSimulation(); return () => s.RunParallelFor(); },
+                () => { var s = new MonteCarloPathTracingSimulation(); return () => s.RunParallelForEach(); },
+                () => { var s = new MonteCarloPathTracingSimulation(); return () => s.RunTaskDag(); },
+                () => { var s = new MonteCarloPathTracingSimulation(); return () => s.RunThreadPoolQueue(); },
                 leg => { var s = new MonteCarloPathTracingSimulation(); s.RegisterAll(leg); return leg.ExecuteFrame; });
 
             RunScenario(
@@ -101,6 +119,9 @@ internal static class StabilityProfiler
                 brutalFrames, serialBrutal, maxCohorts: 8, initialBatch: 64, stride: 1, inspectSlot: 0,
                 () => { var s = new NBodyGravitySimulation(3_072); return () => s.RunSerial(); },
                 () => { var s = new NBodyGravitySimulation(3_072); return () => s.RunParallelFor(); },
+                () => { var s = new NBodyGravitySimulation(3_072); return () => s.RunParallelForEach(); },
+                () => { var s = new NBodyGravitySimulation(3_072); return () => s.RunTaskDag(); },
+                () => { var s = new NBodyGravitySimulation(3_072); return () => s.RunThreadPoolQueue(); },
                 leg => { var s = new NBodyGravitySimulation(3_072); s.RegisterAll(leg); return leg.ExecuteFrame; });
 
             RunScenario(
@@ -108,6 +129,9 @@ internal static class StabilityProfiler
                 medFrames, serialFast, maxCohorts: 16, initialBatch: 512, stride: 2, inspectSlot: 2,
                 () => { var s = new ClothVerletPbdSimulation(); return () => s.RunSerial(); },
                 () => { var s = new ClothVerletPbdSimulation(); return () => s.RunParallelFor(); },
+                () => { var s = new ClothVerletPbdSimulation(); return () => s.RunParallelForEach(); },
+                () => { var s = new ClothVerletPbdSimulation(); return () => s.RunTaskDag(); },
+                () => { var s = new ClothVerletPbdSimulation(); return () => s.RunThreadPoolQueue(); },
                 leg => { var s = new ClothVerletPbdSimulation(); s.RegisterAll(leg); return () => { s.AdvanceWind(); leg.ExecuteFrame(); }; });
         }
 
@@ -116,6 +140,9 @@ internal static class StabilityProfiler
             brutalFrames, serialBrutal, maxCohorts: 8, initialBatch: 128, stride: 1, inspectSlot: 3,
             () => { var s = new FluidSphSimulation(12_288); return () => s.RunSerial(); },
             () => { var s = new FluidSphSimulation(12_288); return () => s.RunParallelFor(); },
+            () => { var s = new FluidSphSimulation(12_288); return () => s.RunParallelForEach(); },
+            () => { var s = new FluidSphSimulation(12_288); return () => s.RunTaskDag(); },
+            () => { var s = new FluidSphSimulation(12_288); return () => s.RunThreadPoolQueue(); },
             leg => { var s = new FluidSphSimulation(12_288); s.RegisterAll(leg); return leg.ExecuteFrame; });
 
         RunScenario(
@@ -123,6 +150,9 @@ internal static class StabilityProfiler
             brutalFrames, serialBrutal, maxCohorts: 4, initialBatch: 256, stride: 1, inspectSlot: 0,
             () => { var s = new MandelbrotDeepZoomSimulation(); return () => s.RunSerial(); },
             () => { var s = new MandelbrotDeepZoomSimulation(); return () => s.RunParallelFor(); },
+            () => { var s = new MandelbrotDeepZoomSimulation(); return () => s.RunParallelForEach(); },
+            () => { var s = new MandelbrotDeepZoomSimulation(); return () => s.RunTaskDag(); },
+            () => { var s = new MandelbrotDeepZoomSimulation(); return () => s.RunThreadPoolQueue(); },
             leg => { var s = new MandelbrotDeepZoomSimulation(); s.RegisterAll(leg); return leg.ExecuteFrame; });
     }
 
@@ -309,6 +339,9 @@ internal static class StabilityProfiler
         int inspectSlot,
         Func<Action> createSerial,
         Func<Action> createParallel,
+        Func<Action> createParallelForEach,
+        Func<Action> createTaskDag,
+        Func<Action> createThreadPoolQueue,
         Func<Legatus, Action> createLegio)
     {
         Console.WriteLine($"=== {title} ({measureFrames} frames) ===");
@@ -319,6 +352,15 @@ internal static class StabilityProfiler
 
         var parStats = MeasurePerFrame(createParallel(), warmup: 10, frames: measureFrames);
         PrintRow("Parallel.For", parStats, serialStats.MeanMs, steals: -1, info: "-");
+
+        var feStats = MeasurePerFrame(createParallelForEach(), warmup: 10, frames: measureFrames);
+        PrintRow("Parallel.ForEach", feStats, serialStats.MeanMs, steals: -1, info: "Partitioner.Create");
+
+        var taskStats = MeasurePerFrame(createTaskDag(), warmup: 10, frames: measureFrames);
+        PrintRow("TPL.TaskDag", taskStats, serialStats.MeanMs, steals: -1, info: "Task.Run/WaitAll");
+
+        var tpStats = MeasurePerFrame(createThreadPoolQueue(), warmup: 10, frames: measureFrames);
+        PrintRow("ThreadPool.Queue", tpStats, serialStats.MeanMs, steals: -1, info: "UnsafeQueueWorkItem");
 
         foreach (OraculumModel model in Enum.GetValues<OraculumModel>())
         {
@@ -361,6 +403,18 @@ internal static class StabilityProfiler
         var pSim = new DynamicLoadWaveSimulation(49_152);
         var parStats = MeasurePerFrame(() => { pSim.AdvanceFrameTick(); pSim.RunParallelFor(); }, warmup: 16, frames: measureFrames);
         PrintRow("Parallel.For", parStats, serialStats.MeanMs, -1, "-");
+
+        var feSim = new DynamicLoadWaveSimulation(49_152);
+        var feStats = MeasurePerFrame(() => { feSim.AdvanceFrameTick(); feSim.RunParallelForEach(); }, warmup: 16, frames: measureFrames);
+        PrintRow("Parallel.ForEach", feStats, serialStats.MeanMs, -1, "Partitioner.Create");
+
+        var tSim = new DynamicLoadWaveSimulation(49_152);
+        var tStats = MeasurePerFrame(() => { tSim.AdvanceFrameTick(); tSim.RunTaskDag(); }, warmup: 16, frames: measureFrames);
+        PrintRow("TPL.TaskDag", tStats, serialStats.MeanMs, -1, "Task.Run/WaitAll");
+
+        var tpSim = new DynamicLoadWaveSimulation(49_152);
+        var tpStats = MeasurePerFrame(() => { tpSim.AdvanceFrameTick(); tpSim.RunThreadPoolQueue(); }, warmup: 16, frames: measureFrames);
+        PrintRow("ThreadPool.Queue", tpStats, serialStats.MeanMs, -1, "UnsafeQueueWorkItem");
 
         foreach (OraculumModel model in Enum.GetValues<OraculumModel>())
         {

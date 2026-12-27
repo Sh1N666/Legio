@@ -81,11 +81,18 @@ type internal FuzzySugenoModel(maxCohorts: int) =
             // Reward combines throughput with barrier-wait efficiency (Option A.1 loss signal).
             let effThroughput = f.Throughput * (1.0 - 0.35 * f.BarrierWaitRatio)
             let rewardDelta = (effThroughput - st.EmaThroughput) / (st.EmaThroughput + 1e-6)
-            if rewardDelta < -0.03 then
+            if rewardDelta < -0.025 then
                 st.StepSign <- -st.StepSign
 
+            // Scale step size down on flat optimal plateaus so TargetUs locks onto the optimum
+            // instead of drifting monotonically into clamp boundaries and oscillating.
+            let stepGain =
+                if rewardDelta < -0.025 then 1.0
+                elif rewardDelta > 0.010 then FuzzyMath.clampFloat (rewardDelta * 14.0) 0.25 1.0
+                else 0.05
+
             let uncertainty = FuzzyMath.clampFloat (st.CostTfn.RelativeWidth()) 0.05 1.0
-            let lr = 18.0 * uncertainty * st.StepSign
+            let lr = 18.0 * uncertainty * stepGain * st.StepSign
 
             st.TargetUsLight  <- FuzzyMath.clampFloat (st.TargetUsLight  + lr * muLight)  40.0 600.0
             st.TargetUsMedium <- FuzzyMath.clampFloat (st.TargetUsMedium + lr * muMedium) 60.0 900.0

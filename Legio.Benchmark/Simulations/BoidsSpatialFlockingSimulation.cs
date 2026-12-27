@@ -360,6 +360,31 @@ public sealed class BoidsSpatialFlockingSimulation
         });
     }
 
+    public void RunParallelForEach()
+    {
+        StepGridReset(0, GridCells);
+        StepPredators(0, PredatorCount);
+        BaselineSchedulers.ForEachPartitioned(BoidCount, StepSpatialBinning);
+        BaselineSchedulers.ForEachPartitioned(BoidCount, StepFlockSteering);
+        BaselineSchedulers.ForEachPartitioned(BoidCount, StepIntegrateBoids);
+    }
+
+    public void RunTaskDag()
+    {
+        BaselineSchedulers.RunTaskPhase(GridCells, StepGridReset, PredatorCount, StepPredators);
+        BaselineSchedulers.RunTaskPhase(BoidCount, StepSpatialBinning);
+        BaselineSchedulers.RunTaskPhase(BoidCount, StepFlockSteering);
+        BaselineSchedulers.RunTaskPhase(BoidCount, StepIntegrateBoids);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        BaselineSchedulers.RunThreadPoolPhase(GridCells, StepGridReset, PredatorCount, StepPredators);
+        BaselineSchedulers.RunThreadPoolPhase(BoidCount, StepSpatialBinning);
+        BaselineSchedulers.RunThreadPoolPhase(BoidCount, StepFlockSteering);
+        BaselineSchedulers.RunThreadPoolPhase(BoidCount, StepIntegrateBoids);
+    }
+
     private sealed class DelegateCohort(int id, Func<int> countProvider, Action<int, int> kernel) : PriorPilus(id)
     {
         protected override int GetTotalItemCount() => countProvider();

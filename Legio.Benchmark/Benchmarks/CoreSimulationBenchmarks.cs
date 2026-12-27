@@ -1,9 +1,10 @@
 using BenchmarkDotNet.Attributes;
+using Legio.Benchmark.Core;
 using Legio.Benchmark.Simulations;
 using Legio.Core;
 using Legio.Protocol;
 
-namespace Legio.Benchmark.Core;
+namespace Legio.Benchmark.Benchmarks;
 
 /// <summary>
 /// 1. 4-Cohort ECS 3D Particle Physics Simulation (65,536 entities, 3 DAG phases, 24x dense cluster skew).
@@ -17,7 +18,7 @@ public class EcsParticleBenchmark
     private EcsParticleSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new EcsParticleSimulation(ParticleCount);
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -63,6 +64,15 @@ public class EcsParticleBenchmark
     public void Parallel_For() => _sim.RunParallelFor();
 
     [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
+
+    [Benchmark]
     public void Legio_StaticHeuristic() => _legatus!.ExecuteFrame();
 
     [Benchmark]
@@ -87,7 +97,7 @@ public class RaymarchSdfBenchmark
     private RaymarchSdfSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new RaymarchSdfSimulation(0, width: 320, height: 180);
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -133,6 +143,15 @@ public class RaymarchSdfBenchmark
     public void Parallel_For() => _sim.RunParallelFor();
 
     [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
+
+    [Benchmark]
     public void Legio_StaticHeuristic() => _legatus!.ExecuteFrame();
 
     [Benchmark]
@@ -158,7 +177,7 @@ public class GameEngineDagBenchmark
     private GameEngineDagSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new GameEngineDagSimulation(32_768);
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -204,6 +223,15 @@ public class GameEngineDagBenchmark
     public void Parallel_For() => _sim.RunParallelFor();
 
     [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
+
+    [Benchmark]
     public void Legio_StaticHeuristic() => _legatus!.ExecuteFrame();
 
     [Benchmark]
@@ -229,7 +257,7 @@ public class BoidsSpatialFlockingBenchmark
     private BoidsSpatialFlockingSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new BoidsSpatialFlockingSimulation(32_768);
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -275,6 +303,15 @@ public class BoidsSpatialFlockingBenchmark
     public void Parallel_For() => _sim.RunParallelFor();
 
     [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
+
+    [Benchmark]
     public void Legio_StaticHeuristic() => _legatus!.ExecuteFrame();
 
     [Benchmark]
@@ -300,7 +337,7 @@ public class AStarNavMeshCrowdBenchmark
     private AStarNavMeshCrowdSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new AStarNavMeshCrowdSimulation(2_048);
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -346,6 +383,15 @@ public class AStarNavMeshCrowdBenchmark
     public void Parallel_For() => _sim.RunParallelFor();
 
     [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
+
+    [Benchmark]
     public void Legio_StaticHeuristic() => _legatus!.ExecuteFrame();
 
     [Benchmark]
@@ -372,7 +418,7 @@ public class DynamicLoadWaveBenchmark
     private DynamicLoadWaveSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new DynamicLoadWaveSimulation(49_152);
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -416,6 +462,15 @@ public class DynamicLoadWaveBenchmark
 
     [Benchmark]
     public void Parallel_For() { _sim.AdvanceFrameTick(); _sim.RunParallelFor(); }
+
+    [Benchmark]
+    public void Parallel_ForEach() { _sim.AdvanceFrameTick(); _sim.RunParallelForEach(); }
+
+    [Benchmark]
+    public void Tpl_TaskDag() { _sim.AdvanceFrameTick(); _sim.RunTaskDag(); }
+
+    [Benchmark]
+    public void ThreadPool_Queue() { _sim.AdvanceFrameTick(); _sim.RunThreadPoolQueue(); }
 
     [Benchmark]
     public void Legio_StaticHeuristic() { _sim.AdvanceFrameTick(); _legatus!.ExecuteFrame(); }

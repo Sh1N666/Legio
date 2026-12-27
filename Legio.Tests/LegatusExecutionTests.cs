@@ -407,4 +407,38 @@ public class LegatusExecutionTests
         }
         Assert.True(acc > 0.0);
     }
+
+    [Fact]
+    public void ExecuteFrame_AutoConstructsConsiliumIfOmitted_AndHandlesMixedMicroAndHeavyCohorts()
+    {
+        var microBuffer = new int[128];
+        var heavyBuffer = new int[32_768];
+
+        using var legatus = new Legatus(new LegatusConfig
+        {
+            MaxCohorts = 4,
+            ThreadCount = Math.Max(2, Math.Min(8, Environment.ProcessorCount)),
+            OracleModel = OraculumModel.OnlineLinUcb,
+            OracleIntervalMs = 25
+        });
+
+        var cMicro = new Cohors(0, new IncrementSystem(0, microBuffer));
+        cMicro.WriteMask.Tollere(0);
+
+        var cHeavy = new Cohors(1, new IncrementSystem(1, heavyBuffer));
+        cHeavy.WriteMask.Tollere(1); // Disjoint resource -> runs concurrently in Phase 0!
+
+        legatus.RegisterCohors(cMicro);
+        legatus.RegisterCohors(cHeavy);
+        // Intentionally omit ConstructConsilium() to verify automatic dirty-Consilium build.
+
+        for (int f = 1; f <= 15; f++)
+        {
+            legatus.ExecuteFrame();
+        }
+
+        Assert.Equal(1, legatus.GradusCount);
+        Assert.All(microBuffer, v => Assert.Equal(15, v));
+        Assert.All(heavyBuffer, v => Assert.Equal(15, v));
+    }
 }

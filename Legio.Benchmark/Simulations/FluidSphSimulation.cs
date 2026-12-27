@@ -175,12 +175,40 @@ public sealed class FluidSphSimulation
 
     public void RunParallelFor()
     {
-        Parallel.For(0, GridSize, i => _cellHead[i] = -1);
-        Parallel.For(0, ParticleCount, i => HashInsertRange(i, 1));
-        Parallel.For(0, ParticleCount, i => DensityPressureRange(i, 1));
-        Parallel.For(0, ParticleCount, i => SphForceRange(i, 1));
-        Parallel.For(0, ParticleCount, i => SprayFoamRange(i, 1));
-        Parallel.For(0, ParticleCount, i => IntegrateRange(i, 1));
+        BaselineSchedulers.ForChunked(GridSize, 1024, ClearGridRange);
+        BaselineSchedulers.ForChunked(ParticleCount, 256, HashInsertRange);
+        BaselineSchedulers.ForChunked(ParticleCount, 256, DensityPressureRange);
+        BaselineSchedulers.ForChunked(ParticleCount, 256, SphForceRange);
+        BaselineSchedulers.ForChunked(ParticleCount, 512, SprayFoamRange);
+        BaselineSchedulers.ForChunked(ParticleCount, 512, IntegrateRange);
+    }
+
+    public void RunParallelForEach()
+    {
+        BaselineSchedulers.ForEachPartitioned(GridSize, ClearGridRange);
+        BaselineSchedulers.ForEachPartitioned(ParticleCount, HashInsertRange);
+        BaselineSchedulers.ForEachPartitioned(ParticleCount, DensityPressureRange);
+        BaselineSchedulers.ForEachPartitioned(ParticleCount, SphForceRange);
+        BaselineSchedulers.ForEachPartitioned(ParticleCount, SprayFoamRange);
+        BaselineSchedulers.ForEachPartitioned(ParticleCount, IntegrateRange);
+    }
+
+    public void RunTaskDag()
+    {
+        BaselineSchedulers.RunTaskPhase(GridSize, ClearGridRange);
+        BaselineSchedulers.RunTaskPhase(ParticleCount, HashInsertRange);
+        BaselineSchedulers.RunTaskPhase(ParticleCount, DensityPressureRange);
+        BaselineSchedulers.RunTaskPhase(ParticleCount, SphForceRange, ParticleCount, SprayFoamRange);
+        BaselineSchedulers.RunTaskPhase(ParticleCount, IntegrateRange);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        BaselineSchedulers.RunThreadPoolPhase(GridSize, ClearGridRange);
+        BaselineSchedulers.RunThreadPoolPhase(ParticleCount, HashInsertRange);
+        BaselineSchedulers.RunThreadPoolPhase(ParticleCount, DensityPressureRange);
+        BaselineSchedulers.RunThreadPoolPhase(ParticleCount, SphForceRange, ParticleCount, SprayFoamRange);
+        BaselineSchedulers.RunThreadPoolPhase(ParticleCount, IntegrateRange);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

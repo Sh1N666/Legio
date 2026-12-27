@@ -83,4 +83,71 @@ public class ScribaTests
 
         Assert.Equal(0, tornCount);
     }
+
+    [Fact]
+    public void SeqLock_MultiWriter_And_MultiReader_StressTest_NeverTearsOrCorruptsSequence()
+    {
+        var scriba = new Scriba(maxCohorts: 4, defaultBatchSize: 16, defaultThreadCount: 1);
+        var init = new Strategia { BatchSize = 16, ThreadCount = 16, Confidence = 16f, AffinityHint = 16, SpinIterationsBeforePark = 16 };
+        scriba.Scribere(0, in init);
+
+        const int writerCount = 4;
+        const int readerCount = 4;
+        const int writesPerWriter = 25_000;
+        bool writersDone = false;
+        long tornCount = 0;
+
+        var barrier = new Barrier(writerCount + readerCount);
+        var readers = new Thread[readerCount];
+        var writers = new Thread[writerCount];
+
+        for (int r = 0; r < readerCount; r++)
+        {
+            readers[r] = new Thread(() =>
+            {
+                barrier.SignalAndWait();
+                while (!Volatile.Read(ref writersDone))
+                {
+                    Strategia s = scriba.Legere(0);
+                    if (s.BatchSize != s.ThreadCount ||
+                        s.BatchSize != s.AffinityHint ||
+                        s.BatchSize != s.SpinIterationsBeforePark ||
+                        (int)s.Confidence != s.BatchSize)
+                    {
+                        Interlocked.Increment(ref tornCount);
+                    }
+                }
+            });
+            readers[r].Start();
+        }
+
+        for (int w = 0; w < writerCount; w++)
+        {
+            int writerId = w;
+            writers[w] = new Thread(() =>
+            {
+                barrier.SignalAndWait();
+                for (int i = 1; i <= writesPerWriter; i++)
+                {
+                    int val = writerId * 1000 + (i % 900) + 16;
+                    var s = new Strategia
+                    {
+                        BatchSize = val,
+                        ThreadCount = val,
+                        Confidence = val,
+                        AffinityHint = val,
+                        SpinIterationsBeforePark = val
+                    };
+                    scriba.Scribere(0, in s);
+                }
+            });
+            writers[w].Start();
+        }
+
+        foreach (var w in writers) w.Join();
+        Volatile.Write(ref writersDone, true);
+        foreach (var r in readers) r.Join();
+
+        Assert.Equal(0, tornCount);
+    }
 }
