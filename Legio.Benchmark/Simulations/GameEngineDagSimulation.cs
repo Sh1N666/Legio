@@ -465,6 +465,53 @@ public sealed class GameEngineDagSimulation
         RunChunkedParallel(EntityCount, 1024, opts, StepRenderPacketAssembly);
     }
 
+    public void RunParallelForEach()
+    {
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepSpatialHash);
+        BaselineSchedulers.ForEachPartitioned(AiCount, StepAnimationSkinning);
+        StepAudioPropagation(0, AudioSourceCount);
+
+        BaselineSchedulers.ForEachPartitioned(AiCount, StepAiPerception);
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepPhysicsForces);
+
+        BaselineSchedulers.ForEachPartitioned(AiCount, StepCombatDamage);
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepLocomotionSteering);
+
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepHealthAndStatus);
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepTransformIntegration);
+
+        StepBossDirector(0, BossCount);
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepFrustumCullingLod);
+
+        BaselineSchedulers.ForEachPartitioned(EntityCount, StepRenderPacketAssembly);
+    }
+
+    public void RunTaskDag()
+    {
+        BaselineSchedulers.RunTaskPhase(
+            EntityCount, StepSpatialHash,
+            AiCount, StepAnimationSkinning,
+            AudioSourceCount, StepAudioPropagation);
+        BaselineSchedulers.RunTaskPhase(AiCount, StepAiPerception, EntityCount, StepPhysicsForces);
+        BaselineSchedulers.RunTaskPhase(AiCount, StepCombatDamage, EntityCount, StepLocomotionSteering);
+        BaselineSchedulers.RunTaskPhase(EntityCount, StepHealthAndStatus, EntityCount, StepTransformIntegration);
+        BaselineSchedulers.RunTaskPhase(BossCount, StepBossDirector, EntityCount, StepFrustumCullingLod);
+        BaselineSchedulers.RunTaskPhase(EntityCount, StepRenderPacketAssembly);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        BaselineSchedulers.RunThreadPoolPhase(
+            EntityCount, StepSpatialHash,
+            AiCount, StepAnimationSkinning,
+            AudioSourceCount, StepAudioPropagation);
+        BaselineSchedulers.RunThreadPoolPhase(AiCount, StepAiPerception, EntityCount, StepPhysicsForces);
+        BaselineSchedulers.RunThreadPoolPhase(AiCount, StepCombatDamage, EntityCount, StepLocomotionSteering);
+        BaselineSchedulers.RunThreadPoolPhase(EntityCount, StepHealthAndStatus, EntityCount, StepTransformIntegration);
+        BaselineSchedulers.RunThreadPoolPhase(BossCount, StepBossDirector, EntityCount, StepFrustumCullingLod);
+        BaselineSchedulers.RunThreadPoolPhase(EntityCount, StepRenderPacketAssembly);
+    }
+
     private static void RunChunkedParallel(int count, int chunk, ParallelOptions opts, Action<int, int> body)
     {
         int blocks = (count + chunk - 1) / chunk;

@@ -185,4 +185,10 @@ public sealed class RaymarchSdfSimulation : PriorPilus
             ExecuteBatchLogic(s, len);
         });
     }
+
+    public void RunParallelForEach() => BaselineSchedulers.ForEachPartitioned(PixelCount, ExecuteBatchLogic);
+
+    public void RunTaskDag() => BaselineSchedulers.RunTaskPhase(PixelCount, ExecuteBatchLogic);
+
+    public void RunThreadPoolQueue() => BaselineSchedulers.RunThreadPoolPhase(PixelCount, ExecuteBatchLogic);
 }

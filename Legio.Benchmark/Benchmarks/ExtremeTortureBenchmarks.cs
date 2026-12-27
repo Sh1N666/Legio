@@ -1,9 +1,10 @@
 using BenchmarkDotNet.Attributes;
+using Legio.Benchmark.Core;
 using Legio.Benchmark.Simulations;
 using Legio.Core;
 using Legio.Protocol;
 
-namespace Legio.Benchmark.Core;
+namespace Legio.Benchmark.Benchmarks;
 
 /// <summary>
 /// 7. Brutal CPU-Bound Stochastic Monte Carlo Path Tracing (240x135 x 6 SPP x up to 6 bounces,
@@ -15,7 +16,7 @@ public class MonteCarloPathTracingBenchmark
     private MonteCarloPathTracingSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new MonteCarloPathTracingSimulation();
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -61,6 +62,15 @@ public class MonteCarloPathTracingBenchmark
     public void Parallel_For() => _sim.RunParallelFor();
 
     [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
+
+    [Benchmark]
     public void Legio_StaticHeuristic() => _legatus!.ExecuteFrame();
 
     [Benchmark]
@@ -86,7 +96,7 @@ public class NBodyGravityBenchmark
     private NBodyGravitySimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new NBodyGravitySimulation(3_072);
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -132,6 +142,15 @@ public class NBodyGravityBenchmark
     public void Parallel_For() => _sim.RunParallelFor();
 
     [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
+
+    [Benchmark]
     public void Legio_StaticHeuristic() => _legatus!.ExecuteFrame();
 
     [Benchmark]
@@ -157,7 +176,7 @@ public class ClothVerletPbdBenchmark
     private ClothVerletPbdSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new ClothVerletPbdSimulation();
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -203,6 +222,15 @@ public class ClothVerletPbdBenchmark
     public void Parallel_For() => _sim.RunParallelFor();
 
     [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
+
+    [Benchmark]
     public void Legio_StaticHeuristic() { _sim.AdvanceWind(); _legatus!.ExecuteFrame(); }
 
     [Benchmark]
@@ -228,7 +256,7 @@ public class FluidSphBenchmark
     private FluidSphSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new FluidSphSimulation(12_288);
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -274,6 +302,15 @@ public class FluidSphBenchmark
     public void Parallel_For() => _sim.RunParallelFor();
 
     [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
+
+    [Benchmark]
     public void Legio_StaticHeuristic() => _legatus!.ExecuteFrame();
 
     [Benchmark]
@@ -299,7 +336,7 @@ public class MandelbrotDeepZoomBenchmark
     private MandelbrotDeepZoomSimulation _sim = null!;
     private Legatus? _legatus;
 
-    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For)])]
+    [GlobalSetup(Targets = [nameof(Serial), nameof(Parallel_For), nameof(Parallel_ForEach), nameof(Tpl_TaskDag), nameof(ThreadPool_Queue)])]
     public void SetupBaseline() => _sim = new MandelbrotDeepZoomSimulation();
 
     [GlobalSetup(Target = nameof(Legio_StaticHeuristic))]
@@ -343,6 +380,15 @@ public class MandelbrotDeepZoomBenchmark
 
     [Benchmark]
     public void Parallel_For() => _sim.RunParallelFor();
+
+    [Benchmark]
+    public void Parallel_ForEach() => _sim.RunParallelForEach();
+
+    [Benchmark]
+    public void Tpl_TaskDag() => _sim.RunTaskDag();
+
+    [Benchmark]
+    public void ThreadPool_Queue() => _sim.RunThreadPoolQueue();
 
     [Benchmark]
     public void Legio_StaticHeuristic() => _legatus!.ExecuteFrame();

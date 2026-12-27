@@ -409,4 +409,121 @@ public class OraculumTests
         Assert.True(strategies[0].SpinIterationsBeforePark < normalSpin, $"Expected lower spin budget under external CPU load ({strategies[0].SpinIterationsBeforePark} vs {normalSpin}).");
         Assert.Equal((int)AffinityMode.PhysicalCoresFirst, strategies[0].AffinityHint);
     }
+
+    [Fact]
+    public void OnlineLinUcb_KeepsAdaptingAfterHundredsOfUpdates_WhenPmuAndExternalCpuAreZero()
+    {
+        // Regression test for Windows / unprivileged Linux where PMU (IPC, CacheMissRate) and ExternalCpuLoad
+        // are permanently 0.0: previously unexcited diagonal entries grew until trace >= 4*Dim and permanently
+        // disabled exponential forgetting (gamma = 0.97).
+        var engine = Oracle.createEngine(4, OraculumModel.OnlineLinUcb, 16, 512);
+        Topologia topo = MakeTopo();
+        SystemTelemetry winLikeSys = MakeSys(processCpu: 0.6f, externalCpu: 0.0f, ipc: 0.0f, cacheMissRate: 0.0f, hasPmu: false);
+        var strategies = new Strategia[4];
+        var updated = new byte[4];
+
+        Strategia current = new() { PartitionMode = PartitionMode.Contiguous, StealMode = StealMode.StealOne };
+        var omens = new Tessera[2];
+
+        // Phase 1 (steps 0..249): Uniform regime where Contiguous + StealOne is 4x faster.
+        for (int step = 0; step < 250; step++)
+        {
+            bool optimal = current.PartitionMode == PartitionMode.Contiguous && current.StealMode == StealMode.StealOne;
+            long dur = optimal ? 200_000L : 900_000L;
+            long wait = optimal ? 5_000L : 150_000L;
+
+            omens[0] = new Tessera { CohortId = 0, CenturioId = 0, ItemCount = 10_000, TotalCohortItems = 160_000, DurationTicks = dur, BarrierWaitTicks = wait, FirstHalfTicks = dur / 2, SecondHalfTicks = dur / 2, ActiveWorkers = 16 };
+            omens[1] = new Tessera { CohortId = 0, CenturioId = 1, ItemCount = 10_000, TotalCohortItems = 160_000, DurationTicks = dur + 4_000L, BarrierWaitTicks = wait, FirstHalfTicks = dur / 2, SecondHalfTicks = dur / 2, ActiveWorkers = 16 };
+
+            Array.Clear(updated);
+            engine.Evaluate(in topo, in winLikeSys, omens, strategies, updated);
+            current = strategies[0];
+        }
+
+        // Phase 2 (steps 250..329): Abrupt shift to heavy spatially-skewed regime where Interleaved + StealHalf is 5x faster!
+        int interleavedAfterShift = 0;
+        for (int step = 0; step < 80; step++)
+        {
+            bool optimal = current.PartitionMode == PartitionMode.Interleaved && current.StealMode == StealMode.StealHalf;
+            long dur = optimal ? 220_000L : 1_200_000L;
+            long wait = optimal ? 10_000L : 600_000L;
+
+            omens[0] = new Tessera { CohortId = 0, CenturioId = 0, ItemCount = 10_000, TotalCohortItems = 160_000, DurationTicks = dur, BarrierWaitTicks = wait, FirstHalfTicks = (dur * 9) / 10, SecondHalfTicks = dur / 10, ActiveWorkers = 16 };
+            omens[1] = new Tessera { CohortId = 0, CenturioId = 1, ItemCount = 10_000, TotalCohortItems = 160_000, DurationTicks = dur + 50_000L, BarrierWaitTicks = wait, FirstHalfTicks = (dur * 9) / 10, SecondHalfTicks = dur / 10, ActiveWorkers = 16 };
+
+            Array.Clear(updated);
+            engine.Evaluate(in topo, in winLikeSys, omens, strategies, updated);
+            current = strategies[0];
+
+            if (step >= 40 && current.PartitionMode == PartitionMode.Interleaved)
+                interleavedAfterShift++;
+        }
+
+        Assert.True(interleavedAfterShift >= 28, $"Expected LinUCB forgetting to remain active without PMU and adapt to Interleaved, got {interleavedAfterShift}/40.");
+    }
+
+    [Fact]
+    public void OrderedFuzzyNumbers_DoesNotCollapseBatchSizeToFloor_OnStationaryUniformWorkload()
+    {
+        var engine = Oracle.createEngine(4, OraculumModel.OrderedFuzzyNumbers, 16, 1024);
+        Topologia topo = MakeTopo();
+        SystemTelemetry sys = MakeSys(processCpu: 0.5f, externalCpu: 0.0f, ipc: 2.4f, cacheMissRate: 0.04f);
+        var strategies = new Strategia[4];
+        var updated = new byte[4];
+
+        // 300 ns/item uniform workload: 200 us target corresponds to ~667 items/chunk (floor 30 us would collapse to ~100).
+        var omens = new Tessera[]
+        {
+            new() { CohortId = 0, CenturioId = 0, ItemCount = 4_096, TotalCohortItems = 65_536, DurationTicks = 1_228_800L, BarrierWaitTicks = 12_000L, FirstHalfTicks = 614_400L, SecondHalfTicks = 614_400L, ActiveWorkers = 16 },
+            new() { CohortId = 0, CenturioId = 1, ItemCount = 4_096, TotalCohortItems = 65_536, DurationTicks = 1_232_000L, BarrierWaitTicks = 8_800L, FirstHalfTicks = 616_000L, SecondHalfTicks = 616_000L, ActiveWorkers = 16 }
+        };
+
+        for (int step = 0; step < 60; step++)
+        {
+            Array.Clear(updated);
+            engine.Evaluate(in topo, in sys, omens, strategies, updated);
+        }
+
+        Assert.Equal(PartitionMode.Contiguous, strategies[0].PartitionMode);
+        Assert.Equal(StealMode.StealOne, strategies[0].StealMode);
+        Assert.True(strategies[0].BatchSize >= 550, $"Expected OFN stationary batch size >= 550, got {strategies[0].BatchSize} (TargetUs floor collapse!).");
+    }
+
+    [Fact]
+    public void MultiFrameWindow_SingleOsPreemptionOutlier_DoesNotTriggerFalseSkewPolicy()
+    {
+        var engine = Oracle.createEngine(4, OraculumModel.FuzzySugeno, 16, 1024);
+        Topologia topo = MakeTopo();
+        SystemTelemetry sys = MakeSys(processCpu: 0.5f, externalCpu: 0.0f);
+        var strategies = new Strategia[4];
+        var updated = new byte[4];
+
+        // 64 worker samples (4 frames x 16 threads): 63 uniform 300 us tablets + 1 single 2,400 us OS preemption spike.
+        var omens = new Tessera[64];
+        for (int i = 0; i < 64; i++)
+        {
+            long dur = (i == 37) ? 2_400_000L : 300_000L;
+            omens[i] = new Tessera
+            {
+                CohortId = 0,
+                CenturioId = i % 16,
+                ItemCount = 4_096,
+                TotalCohortItems = 65_536,
+                DurationTicks = dur,
+                BarrierWaitTicks = 6_000L,
+                FirstHalfTicks = dur / 2,
+                SecondHalfTicks = dur / 2,
+                ActiveWorkers = 16
+            };
+        }
+
+        for (int step = 0; step < 6; step++)
+        {
+            Array.Clear(updated);
+            engine.Evaluate(in topo, in sys, omens, strategies, updated);
+        }
+
+        Assert.Equal(PartitionMode.Contiguous, strategies[0].PartitionMode);
+        Assert.Equal(StealMode.StealOne, strategies[0].StealMode);
+    }
 }

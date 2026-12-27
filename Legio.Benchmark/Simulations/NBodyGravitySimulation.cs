@@ -235,6 +235,28 @@ public sealed class NBodyGravitySimulation
         });
     }
 
+    public void RunParallelForEach()
+    {
+        BaselineSchedulers.ForEachPartitioned(BodyCount, StepAllPairsGravity);
+        BaselineSchedulers.ForEachPartitioned(BodyCount, StepThermalRadiation);
+        BaselineSchedulers.ForEachPartitioned(BodyCount, StepLeapfrogIntegrate);
+        BaselineSchedulers.ForEachPartitioned(BodyCount, StepVirialDiagnostics);
+    }
+
+    public void RunTaskDag()
+    {
+        BaselineSchedulers.RunTaskPhase(BodyCount, StepAllPairsGravity, BodyCount, StepThermalRadiation);
+        BaselineSchedulers.RunTaskPhase(BodyCount, StepLeapfrogIntegrate);
+        BaselineSchedulers.RunTaskPhase(BodyCount, StepVirialDiagnostics);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        BaselineSchedulers.RunThreadPoolPhase(BodyCount, StepAllPairsGravity, BodyCount, StepThermalRadiation);
+        BaselineSchedulers.RunThreadPoolPhase(BodyCount, StepLeapfrogIntegrate);
+        BaselineSchedulers.RunThreadPoolPhase(BodyCount, StepVirialDiagnostics);
+    }
+
     private sealed class DelegateCohort(int id, Func<int> countProvider, Action<int, int> kernel) : PriorPilus(id)
     {
         protected override int GetTotalItemCount() => countProvider();

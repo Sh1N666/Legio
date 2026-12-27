@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Legio.Benchmark", "Legio.Be
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Legio.Tests", "Legio.Tests\Legio.Tests.csproj", "{498C41BB-E657-43B0-902A-1CB73E3AAD76}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Legio.Runner", "Legio.Runner\Legio.Runner.csproj", "{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,6 +85,18 @@ Global
 		{498C41BB-E657-43B0-902A-1CB73E3AAD76}.Release|x64.Build.0 = Release|Any CPU
 		{498C41BB-E657-43B0-902A-1CB73E3AAD76}.Release|x86.ActiveCfg = Release|Any CPU
 		{498C41BB-E657-43B0-902A-1CB73E3AAD76}.Release|x86.Build.0 = Release|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Debug|x64.Build.0 = Debug|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Debug|x86.Build.0 = Debug|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Release|x64.ActiveCfg = Release|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Release|x64.Build.0 = Release|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Release|x86.ActiveCfg = Release|Any CPU
+		{55EDC7DA-0FF2-4354-97BC-C0A2D820C9AE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

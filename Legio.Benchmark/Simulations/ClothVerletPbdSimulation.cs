@@ -321,6 +321,48 @@ public sealed class ClothVerletPbdSimulation
         RunChunked(VertexCount, 1024, opts, StepCollideAndNormals);
     }
 
+    public void RunParallelForEach()
+    {
+        AdvanceWind();
+        BaselineSchedulers.ForEachPartitioned(VertexCount, StepVerletPredict);
+        for (int iter = 0; iter < 2; iter++)
+        {
+            BaselineSchedulers.ForEachPartitioned(HorizEvenCount, StepHorizEven);
+            BaselineSchedulers.ForEachPartitioned(HorizOddCount, StepHorizOdd);
+            BaselineSchedulers.ForEachPartitioned(VertEvenCount, StepVertEven);
+            BaselineSchedulers.ForEachPartitioned(VertOddCount, StepVertOdd);
+        }
+        BaselineSchedulers.ForEachPartitioned(VertexCount, StepCollideAndNormals);
+    }
+
+    public void RunTaskDag()
+    {
+        AdvanceWind();
+        BaselineSchedulers.RunTaskPhase(VertexCount, StepVerletPredict);
+        for (int iter = 0; iter < 2; iter++)
+        {
+            BaselineSchedulers.RunTaskPhase(HorizEvenCount, StepHorizEven);
+            BaselineSchedulers.RunTaskPhase(HorizOddCount, StepHorizOdd);
+            BaselineSchedulers.RunTaskPhase(VertEvenCount, StepVertEven);
+            BaselineSchedulers.RunTaskPhase(VertOddCount, StepVertOdd);
+        }
+        BaselineSchedulers.RunTaskPhase(VertexCount, StepCollideAndNormals);
+    }
+
+    public void RunThreadPoolQueue()
+    {
+        AdvanceWind();
+        BaselineSchedulers.RunThreadPoolPhase(VertexCount, StepVerletPredict);
+        for (int iter = 0; iter < 2; iter++)
+        {
+            BaselineSchedulers.RunThreadPoolPhase(HorizEvenCount, StepHorizEven);
+            BaselineSchedulers.RunThreadPoolPhase(HorizOddCount, StepHorizOdd);
+            BaselineSchedulers.RunThreadPoolPhase(VertEvenCount, StepVertEven);
+            BaselineSchedulers.RunThreadPoolPhase(VertOddCount, StepVertOdd);
+        }
+        BaselineSchedulers.RunThreadPoolPhase(VertexCount, StepCollideAndNormals);
+    }
+
     private static void RunChunked(int count, int chunk, ParallelOptions opts, Action<int, int> kernel)
     {
         int blocks = (count + chunk - 1) / chunk;

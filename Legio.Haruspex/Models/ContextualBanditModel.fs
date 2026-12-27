@@ -84,7 +84,10 @@ type internal ContextualBanditModel(maxCohorts: int) =
                 f.FrameItems f.MeanUnitNs f.ExternalCpuLoad f.Ipc f.CacheMissRate f.HasPmu logicalCores physicalCores
         let armThreads =
             if baseThreads <= 1 then 1
-            else max 1 (min logicalCores (int (Math.Round(float baseThreads * ThreadRatio.[chosenArm]))))
+            else
+                let floorThreads = min baseThreads physicalCores
+                let scaled = int (Math.Round(float baseThreads * ThreadRatio.[chosenArm]))
+                max floorThreads (min logicalCores (max 1 scaled))
 
         let skewScale = 1.0 / max 1.0 (sqrt f.Imbalance)
         let targetUs = TargetUs.[chosenArm] * skewScale

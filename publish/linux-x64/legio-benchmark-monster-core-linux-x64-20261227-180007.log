@@ -1,0 +1,339 @@
+====================================================================================================================
+  LEGIO SCHEDULER — MASTER'S THESIS BENCHMARK & STATION TELEMETRY LOG
+====================================================================================================================
+Timestamp (Local)      : 2026-12-27 18:00:07 +01:00
+Timestamp (UTC)        : 2026-12-27 17:00:07 UTC
+Log File               : /home/milosz/RiderProjects/Legio/publish/linux-x64/legio-benchmark-monster-core-linux-x64-20261227-180007.log
+JSON Export File       : /home/milosz/RiderProjects/Legio/publish/linux-x64/legio-benchmark-monster-core-linux-x64-20261227-180007.json
+Benchmark Profile      : THESIS
+CLI Arguments          : (default)
+Build Configuration    : RELEASE (Optimized)
+
+====================================================================================================================
+  1. STATION & OPERATING SYSTEM
+====================================================================================================================
+Machine Hostname       : monster-core
+System / Board Model   : ASRock B650I Lightning WiFi
+OS Platform            : CachyOS
+OS Description         : CachyOS
+OS Version / Kernel    : Linux 7.3.5-2-cachyos
+Runtime Identifier     : linux-x64
+OS Architecture        : X64 (64-bit OS: True)
+Process Architecture   : X64 (64-bit Process: True)
+Power Source           : AC (Desktop / Mains)
+Power Plan             : Governor: powersave | EPP: balance_performance
+CPU Scaling Governor   : powersave
+Energy Perf Preference : balance_performance
+perf_event_paranoid    : 2
+[WARN] Running on powersave policy (Governor: powersave | EPP: balance_performance) — consider switching to performance mode for thesis runs
+
+====================================================================================================================
+  2. PROCESSOR (CPU), TOPOLOGY, CACHE HIERARCHY & SIMD ISA
+====================================================================================================================
+CPU Model Name         : AMD Ryzen 7 7700 8-Core Processor
+CPU Vendor             : AuthenticAMD
+Family / Model / Step  : Family 25, Model 97, Stepping 2
+CPU Clock Frequencies  : Min 422 MHz / Max Boost 5393 MHz (Current ~3693.608 MHz)
+Sockets / NUMA Nodes   : 1 socket(s) / 1 NUMA node(s)
+Logical Cores          : 16
+Physical Cores         : 8
+Performance / E-Cores  : 8 P-Core(s), 0 E-Core(s)
+SMT / Hyper-Threading  : Enabled (2.00 threads/core)
+Physical-First CPU Map : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+Cache Line Size        : 64 B
+L1 Data Cache (Total)  : 256 KiB (262,144 B)
+L1 Instr Cache (Total) : 256 KiB (262,144 B)
+L2 Cache (Total)       : 8.00 MiB (8,388,608 B)
+L3 Cache (Total)       : 32.00 MiB (33,554,432 B)
+SIMD Hardware Support  : SSE2, SSE4.1, SSE4.2, AVX, AVX2, FMA, BMI1, BMI2, POPCNT, LZCNT, AVX-512F, AVX-512BW, AVX-512DQ, AVX-512VL
+Vector Register Widths : Vector<T>=256b | V128=True | V256=True | V512=True
+
+====================================================================================================================
+  3. MEMORY (RAM), .NET RUNTIME & LEGIO TELEMETRY SUBSYSTEMS
+====================================================================================================================
+Total Physical RAM     : 30.92 GiB (33,200,128,000 B)
+Available Physical RAM : 27.29 GiB (29,300,203,520 B)
+.NET Runtime           : .NET 10.0.15 (CLR 10.0.15)
+JIT / Dynamic Code     : Compiled=True, Supported=True
+Garbage Collector      : Server GC (LatencyMode=Interactive)
+High-Res Stopwatch     : IsHighResolution=True, Frequency=1,000,000,000 Hz (1.00 ns/tick)
+Haruspex F# ML Engine  : LOADED (0-Alloc F# OraculumEngine Active)
+Hardware PMU Counters  : ACTIVE (Linux perf_event_open: IPC + LLC Miss Rate)
+Host External CPU Mon  : ACTIVE (/proc/stat, current host load: 2.5%)
+
+====================================================================================================================
+  4. PRE-FLIGHT INTEGRITY & HARUSPEX SELF-CHECK
+====================================================================================================================
+  [PASS] All 5 Haruspex F# models loaded, zero-alloc Consilium DAG barriers & Optio stealing verified.
+
+====================================================================================================================
+  5. MULTI-SCHEDULER BENCHMARK SUITE (11 SCENARIOS x 10 SCHEDULERS)
+====================================================================================================================
+Compared Scheduler Mechanisms:
+  - Serial                     : Single-threaded sequential baseline (reference for Speedup = T_serial / T_mean)
+  - Parallel.For               : .NET TPL Parallel.For chunked loop scheduler
+  - Parallel.ForEach           : .NET TPL Parallel.ForEach + Partitioner.Create dynamic range-stealing scheduler
+  - TPL.TaskDag                : .NET Task.Run / Task.WaitAll DAG scheduler (concurrent independent cohorts)
+  - ThreadPool.Queue           : .NET ThreadPool.UnsafeQueueUserWorkItem (IThreadPoolWorkItem) low-level queue
+  - Legio.StaticHeuristic      : Legio Engine + Analytical Heuristic Baseline (Control Group)
+  - Legio.FuzzySugeno          : Legio Engine + Triangular Fuzzy Numbers (TFN) & Adaptive Takagi-Sugeno FIS
+  - Legio.OrderedFuzzyNumbers  : Legio Engine + Kosinski's Ordered Fuzzy Numbers (OFN) Trend Controller
+  - Legio.ContextualBandit     : Legio Engine + Discounted UCB1 Multi-Armed Bandit
+  - Legio.OnlineLinUcb         : Legio Engine + Discounted Disjoint LinUCB (Sherman-Morrison RLS)
+
+Strategy Column Legend (Details / Converged Strategy):
+  B=<n>     : BatchSize (items per TaskUnit chunk dispatched into Optio deque)
+  T=<n>     : ThreadCount (active Centurion worker threads assigned to the inspected cohort)
+  C / I     : PartitionMode (C = Contiguous cache-local slice, I = Interleaved strided distribution)
+  1 / H     : StealMode (1 = StealOne single chunk per steal, H = StealHalf bounded batch steal)
+  A0/A1/A2  : AffinityHint (A0 = OS default/unpinned, A1 = PhysicalCoresFirst pool, A2 = PinnedAllLogical)
+  Sp<n>     : SpinIterationsBeforePark (adaptive busy-spin budget before OS wait parking)
+  Cf=<f>    : Model Confidence score [0.00 - 1.00]
+  IPC=<f>   : Hardware Instructions Per Cycle from Linux perf_event_open PMU (when active)
+  L3M=<p>%  : Hardware LLC / Cache Miss Rate percentage from Linux perf_event_open PMU (when active)
+  (R=<n>)   : Number of Haruspex Oracle ritual updates executed during the measured frame window
+
+--- 1. ECS 3D Particle Physics (65,536 entities, 4 cohorts, 3 DAG phases, 24x cluster skew) (800 parallel frames / 40 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |    2.433 |    2.424 |    2.468 |    2.620 |    2.698 |   0.046 |   1.00x |     381.6 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    0.681 |    0.722 |    0.829 |    1.053 |    1.648 |   0.127 |   3.57x |     949.7 |   6875 B |   3 |         - | TPL chunked range
+Parallel.ForEach            |    0.471 |    0.455 |    0.621 |    0.774 |    0.944 |   0.073 |   5.17x |    1291.2 |   9063 B |   4 |         - | Partitioner.Create
+TPL.TaskDag                 |    0.338 |    0.311 |    0.492 |    0.825 |    1.455 |   0.097 |   7.20x |    1211.7 |  66264 B |   8 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    0.340 |    0.317 |    0.438 |    0.729 |    1.082 |   0.078 |   7.15x |    1371.1 |  10616 B |   1 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    0.362 |    0.330 |    0.560 |    0.942 |    1.877 |   0.130 |   6.71x |    1061.9 |      0 B |   0 |    24,240 | B=1024/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.81 L3M=6.2% (R=5)
+Legio.FuzzySugeno           |    0.328 |    0.283 |    0.525 |    1.082 |    1.891 |   0.154 |   7.42x |     924.0 |      0 B |   0 |    20,363 | B=1024/T=16/C/1/A0/Sp1994/Cf=0.15 | IPC=1.92 L3M=5.9% (R=5)
+Legio.OrderedFuzzyNumbers   |    0.339 |    0.286 |    0.635 |    0.986 |    2.105 |   0.177 |   7.17x |    1014.5 |      0 B |   0 |    28,862 | B=1024/T=16/I/H/A0/Sp1984/Cf=0.23 | IPC=1.96 L3M=6.6% (R=5)
+Legio.ContextualBandit      |    0.381 |    0.347 |    0.564 |    1.137 |    1.603 |   0.154 |   6.39x |     879.3 |      0 B |   0 |    31,564 | B=1024/T=16/C/1/A0/Sp1536/Cf=0.26 | IPC=1.89 L3M=7.0% (R=6)
+Legio.OnlineLinUcb          |    0.352 |    0.315 |    0.494 |    1.159 |    2.634 |   0.174 |   6.91x |     862.9 |      0 B |   0 |    34,188 | B=1024/T=16/I/H/A0/Sp2007/Cf=0.62 | IPC=1.86 L3M=6.9% (R=5)
+  Environment Telemetry : HostBgCPU: avg 1.2% / max 3.6% | CPU Clock: min 4329 / avg 4878 / max 5152 MHz (samples=19)
+
+--- 2. 3D SDF Raymarching + Soft Shadows (320x180 = 57,600 rays, compute-bound spatial skew) (240 parallel frames / 20 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |   29.517 |   29.451 |   29.693 |   29.694 |   29.694 |   0.109 |   1.00x |      33.7 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    3.336 |    3.273 |    3.799 |    4.418 |    5.332 |   0.305 |   8.85x |     226.3 |   2352 B |   0 |         - | TPL chunked range
+Parallel.ForEach            |    2.845 |    2.752 |    3.298 |    3.597 |    4.214 |   0.270 |  10.37x |     278.0 |   2328 B |   0 |         - | Partitioner.Create
+TPL.TaskDag                 |    2.871 |    2.814 |    3.245 |    3.480 |    3.937 |   0.184 |  10.28x |     287.4 |  16616 B |   0 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    2.857 |    2.806 |    3.242 |    3.524 |    3.764 |   0.178 |  10.33x |     283.7 |   2664 B |   0 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    2.634 |    2.575 |    2.984 |    3.311 |    3.514 |   0.173 |  11.21x |     302.1 |      0 B |   0 |     9,233 | B=294/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.23 L3M=9.2% (R=12)
+Legio.FuzzySugeno           |    2.665 |    2.602 |    3.150 |    3.291 |    3.523 |   0.185 |  11.07x |     303.9 |      0 B |   0 |     7,524 | B=399/T=16/C/1/A0/Sp499/Cf=0.23 | IPC=1.23 L3M=8.0% (R=12)
+Legio.OrderedFuzzyNumbers   |    2.683 |    2.587 |    3.216 |    4.032 |    4.368 |   0.294 |  11.00x |     248.0 |      0 B |   0 |     1,119 | B=367/T=16/I/1/A0/Sp496/Cf=0.99 | IPC=1.22 L3M=8.3% (R=12)
+Legio.ContextualBandit      |    2.622 |    2.554 |    3.102 |    3.300 |    3.353 |   0.190 |  11.26x |     303.1 |      0 B |   0 |    13,242 | B=686/T=16/C/1/A0/Sp512/Cf=0.28 | IPC=1.23 L3M=10.2% (R=11)
+Legio.OnlineLinUcb          |    2.619 |    2.560 |    3.050 |    3.262 |    3.867 |   0.198 |  11.27x |     306.6 |      0 B |   0 |     3,626 | B=114/T=16/I/H/A0/Sp2001/Cf=0.73 | IPC=1.23 L3M=11.0% (R=12)
+  Environment Telemetry : HostBgCPU: avg 1.4% / max 3.9% | CPU Clock: min 4888 / avg 5039 / max 5340 MHz (samples=37)
+
+--- 3. AAA Game-Engine 12-Cohort Pipeline (32k entities + 128/256 micro-cohorts, 6 DAG phases, 10 resources) (800 parallel frames / 40 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |    2.272 |    2.245 |    2.361 |    2.658 |    2.757 |   0.093 |   1.00x |     376.2 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    0.518 |    0.393 |    0.932 |    1.076 |    3.093 |   0.226 |   4.39x |     929.6 |  23273 B |   4 |         - | TPL chunked range
+Parallel.ForEach            |    0.304 |    0.285 |    0.410 |    0.586 |    1.547 |   0.075 |   7.47x |    1707.1 |  22503 B |   7 |         - | Partitioner.Create
+TPL.TaskDag                 |    0.312 |    0.285 |    0.489 |    0.654 |    1.325 |   0.090 |   7.28x |    1528.4 | 182284 B |  11 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    0.317 |    0.294 |    0.446 |    0.768 |    1.234 |   0.090 |   7.16x |    1302.5 |  29208 B |   1 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    0.360 |    0.319 |    0.547 |    1.062 |    2.634 |   0.157 |   6.32x |     941.7 |      0 B |   0 |    64,178 | B=2048/T=4/C/1/A0/Sp1024/Cf=0.75 | IPC=1.16 L3M=7.9% (R=5)
+Legio.FuzzySugeno           |    0.274 |    0.225 |    0.435 |    1.013 |    1.922 |   0.169 |   8.28x |     987.2 |      0 B |   0 |    52,530 | B=2048/T=4/C/1/A0/Sp1994/Cf=0.15 | IPC=1.54 L3M=8.9% (R=4)
+Legio.OrderedFuzzyNumbers   |    0.318 |    0.289 |    0.478 |    1.035 |    1.744 |   0.131 |   7.15x |     966.1 |      0 B |   0 |    50,379 | B=2048/T=4/C/1/A0/Sp1989/Cf=0.97 | IPC=1.34 L3M=8.6% (R=5)
+Legio.ContextualBandit      |    0.420 |    0.376 |    0.662 |    1.079 |    1.953 |   0.167 |   5.41x |     926.9 |      0 B |   0 |    65,259 | B=32768/T=1/I/H/A0/Sp2048/Cf=0.27 | IPC=1.38 L3M=8.8% (R=6)
+Legio.OnlineLinUcb          |    0.441 |    0.405 |    0.620 |    1.181 |    1.662 |   0.144 |   5.15x |     846.7 |      0 B |   0 |    68,449 | B=32768/T=1/C/1/A1/Sp762/Cf=0.52 | IPC=1.44 L3M=8.4% (R=7)
+  Environment Telemetry : HostBgCPU: avg 1.5% / max 2.6% | CPU Clock: min 4874 / avg 5045 / max 5323 MHz (samples=18)
+
+--- 4. Boids Spatial Flocking (32,768 agents, 5 cohorts, 4 DAG phases, lock-free atomic grid contention) (480 parallel frames / 40 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |   27.572 |   27.674 |   28.196 |   28.447 |   28.547 |   0.498 |   1.00x |      35.2 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    2.838 |    2.823 |    3.735 |    4.052 |    4.192 |   0.402 |   9.72x |     246.8 |   6900 B |   0 |         - | TPL chunked range
+Parallel.ForEach            |    2.733 |    2.826 |    3.010 |    3.336 |    3.607 |   0.258 |  10.09x |     299.8 |   6931 B |   0 |         - | Partitioner.Create
+TPL.TaskDag                 |    2.751 |    2.777 |    3.059 |    3.304 |    3.795 |   0.201 |  10.02x |     302.6 |  66762 B |   1 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    2.745 |    2.777 |    3.098 |    3.453 |    3.789 |   0.234 |  10.05x |     289.6 |  10760 B |   0 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    2.456 |    2.389 |    2.911 |    3.184 |    3.724 |   0.188 |  11.23x |     314.1 |      0 B |   0 |     7,780 | B=512/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.02 L3M=1.2% (R=22)
+Legio.FuzzySugeno           |    2.459 |    2.388 |    2.973 |    3.121 |    3.647 |   0.204 |  11.21x |     320.4 |      0 B |   0 |     6,650 | B=512/T=16/C/1/A0/Sp1994/Cf=0.15 | IPC=1.03 L3M=1.0% (R=22)
+Legio.OrderedFuzzyNumbers   |    2.477 |    2.402 |    2.928 |    3.281 |    4.045 |   0.235 |  11.13x |     304.8 |      0 B |   0 |     7,139 | B=512/T=16/I/H/A0/Sp1980/Cf=0.15 | IPC=1.02 L3M=1.0% (R=22)
+Legio.ContextualBandit      |    2.559 |    2.419 |    3.482 |    3.816 |    4.746 |   0.378 |  10.78x |     262.0 |      0 B |   0 |    10,984 | B=512/T=16/C/1/A0/Sp1024/Cf=0.33 | IPC=1.00 L3M=1.3% (R=23)
+Legio.OnlineLinUcb          |    2.463 |    2.379 |    2.957 |    3.254 |    3.774 |   0.234 |  11.20x |     307.4 |      0 B |   0 |     8,001 | B=512/T=16/C/1/A0/Sp500/Cf=0.83 | IPC=1.02 L3M=2.1% (R=22)
+  Environment Telemetry : HostBgCPU: avg 1.4% / max 3.8% | CPU Clock: min 4340 / avg 4891 / max 5340 MHz (samples=60)
+
+--- 5. Multi-Agent A* Maze Pathfinding (2,048 agents, 64x64 maze, 2 DAG phases, ~100x heavy-tailed variance) (240 parallel frames / 20 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |   18.571 |   18.395 |   18.774 |   21.059 |   21.630 |   0.709 |   1.00x |      47.5 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    5.191 |    4.667 |    9.771 |   10.263 |   12.726 |   1.530 |   3.58x |      97.4 |   4437 B |   0 |         - | TPL chunked range
+Parallel.ForEach            |    3.679 |    3.593 |    4.285 |    4.378 |    4.508 |   0.257 |   5.05x |     228.4 |   5240 B |   0 |         - | Partitioner.Create
+TPL.TaskDag                 |    3.152 |    3.104 |    3.562 |    3.770 |    3.881 |   0.209 |   5.89x |     265.3 |  33208 B |   0 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    3.179 |    3.110 |    3.609 |    3.661 |    3.942 |   0.208 |   5.84x |     273.2 |   5328 B |   0 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    2.601 |    2.481 |    3.224 |    3.458 |    4.070 |   0.278 |   7.14x |     289.1 |      0 B |   0 |     6,445 | B=16/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.53 L3M=4.3% (R=12)
+Legio.FuzzySugeno           |    2.655 |    2.562 |    3.204 |    3.449 |    3.829 |   0.257 |   6.99x |     289.9 |      0 B |   0 |     8,304 | B=16/T=16/C/1/A0/Sp1545/Cf=0.15 | IPC=1.50 L3M=4.5% (R=12)
+Legio.OrderedFuzzyNumbers   |    2.628 |    2.562 |    3.074 |    3.325 |    3.589 |   0.217 |   7.07x |     300.8 |      0 B |   0 |     8,584 | B=16/T=16/C/H/A0/Sp1555/Cf=0.56 | IPC=1.48 L3M=4.3% (R=12)
+Legio.ContextualBandit      |    2.870 |    2.741 |    3.753 |    4.365 |    4.931 |   0.473 |   6.47x |     229.1 |      0 B |   0 |     6,835 | B=16/T=8/C/1/A1/Sp512/Cf=0.28 | IPC=1.58 L3M=4.7% (R=12)
+Legio.OnlineLinUcb          |    2.795 |    2.730 |    3.539 |    3.992 |    4.038 |   0.379 |   6.64x |     250.5 |      0 B |   0 |     7,039 | B=16/T=16/C/1/A0/Sp1505/Cf=0.79 | IPC=1.47 L3M=4.6% (R=12)
+  Environment Telemetry : HostBgCPU: avg 1.3% / max 3.6% | CPU Clock: min 4426 / avg 4963 / max 5290 MHz (samples=40)
+
+--- 6. Non-Stationary Dynamic Load Wave (49,152 entities, 4 shifting regimes / 128-frame cycle) (896 parallel frames / 64 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |    7.845 |   10.819 |   14.484 |   14.728 |   14.754 |   4.359 |   1.00x |      67.9 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    1.237 |    1.343 |    2.402 |    2.903 |    3.389 |   0.679 |   6.34x |     344.5 |   6787 B |   0 |         - | TPL chunked range
+Parallel.ForEach            |    0.877 |    1.035 |    1.296 |    1.370 |    1.657 |   0.377 |   8.94x |     729.8 |   9020 B |   1 |         - | Partitioner.Create
+TPL.TaskDag                 |    0.817 |    0.894 |    1.276 |    1.474 |    2.686 |   0.362 |   9.60x |     678.5 |  66296 B |   2 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    0.813 |    0.891 |    1.292 |    1.536 |    2.173 |   0.366 |   9.64x |     651.0 |  10616 B |   0 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    0.832 |    0.923 |    1.491 |    1.764 |    2.832 |   0.411 |   9.43x |     567.0 |      0 B |   0 |    16,808 | B=768/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.27 L3M=5.3% (R=13)
+Legio.FuzzySugeno           |    0.759 |    0.804 |    1.333 |    1.610 |    2.670 |   0.373 |  10.33x |     621.1 |      0 B |   0 |    34,565 | B=401/T=16/C/1/A0/Sp1984/Cf=0.15 | IPC=1.28 L3M=6.6% (R=11)
+Legio.OrderedFuzzyNumbers   |    0.723 |    0.756 |    1.285 |    1.573 |    2.000 |   0.344 |  10.84x |     635.7 |      0 B |   0 |    43,621 | B=114/T=16/I/1/A0/Sp1247/Cf=0.15 | IPC=1.35 L3M=6.9% (R=11)
+Legio.ContextualBandit      |    0.909 |    0.930 |    1.678 |    1.939 |    2.816 |   0.479 |   8.63x |     515.7 |      0 B |   0 |    34,008 | B=276/T=16/I/H/A0/Sp2048/Cf=0.31 | IPC=1.26 L3M=7.3% (R=14)
+Legio.OnlineLinUcb          |    1.009 |    1.046 |    1.839 |    2.010 |    3.029 |   0.515 |   7.78x |     497.5 |      0 B |   0 |    43,113 | B=740/T=12/C/1/A1/Sp755/Cf=0.60 | IPC=1.28 L3M=7.3% (R=15)
+  Environment Telemetry : HostBgCPU: avg 1.4% / max 3.2% | CPU Clock: min 4607 / avg 4900 / max 5339 MHz (samples=35)
+
+--- 7. Monte Carlo Path Tracing GI (240x135 x 6 SPP x 6 bounces, Fresnel glass + Russian Roulette + 2-phase Denoise) (200 parallel frames / 20 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |   19.758 |   19.639 |   20.399 |   20.442 |   20.453 |   0.244 |   1.00x |      48.9 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    2.664 |    2.572 |    3.105 |    3.378 |    5.082 |   0.300 |   7.42x |     296.0 |   4726 B |   0 |         - | TPL chunked range
+Parallel.ForEach            |    2.352 |    2.340 |    2.699 |    2.948 |    3.586 |   0.187 |   8.40x |     339.2 |   4591 B |   0 |         - | Partitioner.Create
+TPL.TaskDag                 |    2.397 |    2.364 |    2.679 |    2.933 |    3.037 |   0.147 |   8.24x |     340.9 |  33231 B |   0 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    2.393 |    2.358 |    2.647 |    2.818 |    3.731 |   0.153 |   8.26x |     354.9 |   5328 B |   0 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    2.284 |    2.208 |    2.850 |    3.368 |    3.417 |   0.229 |   8.65x |     296.9 |      0 B |   0 |     6,976 | B=214/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.92 L3M=9.5% (R=8)
+Legio.FuzzySugeno           |    2.299 |    2.223 |    2.818 |    2.907 |    3.352 |   0.217 |   8.59x |     344.0 |      0 B |   0 |     1,230 | B=329/T=16/I/1/A0/Sp1245/Cf=0.52 | IPC=1.90 L3M=10.6% (R=8)
+Legio.OrderedFuzzyNumbers   |    2.252 |    2.176 |    2.728 |    2.991 |    3.029 |   0.201 |   8.77x |     334.3 |      0 B |   0 |     1,556 | B=202/T=16/I/1/A0/Sp1248/Cf=0.99 | IPC=1.92 L3M=11.7% (R=8)
+Legio.ContextualBandit      |    2.353 |    2.195 |    2.921 |    3.123 |    3.241 |   0.303 |   8.40x |     320.2 |      0 B |   0 |    11,476 | B=124/T=16/C/1/A0/Sp1536/Cf=0.30 | IPC=1.94 L3M=11.3% (R=8)
+Legio.OnlineLinUcb          |    2.233 |    2.149 |    2.728 |    2.956 |    3.050 |   0.213 |   8.85x |     338.3 |      0 B |   0 |     3,415 | B=170/T=16/I/1/A0/Sp1004/Cf=0.69 | IPC=1.94 L3M=14.2% (R=8)
+  Environment Telemetry : HostBgCPU: avg 1.4% / max 2.9% | CPU Clock: min 4825 / avg 4947 / max 5340 MHz (samples=28)
+
+--- 8. Astrophysical O(N^2) N-Body Gravity + Collisions (3,072 bodies = 9.44M pairs/frame, 4 cohorts, 3 DAG phases) (200 parallel frames / 20 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |   22.078 |   21.989 |   22.272 |   23.294 |   23.549 |   0.355 |   1.00x |      42.9 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    3.571 |    3.456 |    4.057 |    4.558 |    5.423 |   0.304 |   6.18x |     219.4 |   7092 B |   0 |         - | TPL chunked range
+Parallel.ForEach            |    3.502 |    3.471 |    3.838 |    4.087 |    4.326 |   0.178 |   6.30x |     244.7 |  10052 B |   0 |         - | Partitioner.Create
+TPL.TaskDag                 |    3.446 |    3.430 |    3.671 |    3.835 |    3.864 |   0.123 |   6.41x |     260.8 |  66276 B |   0 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    3.445 |    3.412 |    3.702 |    3.975 |    4.002 |   0.133 |   6.41x |     251.6 |  10616 B |   0 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    3.519 |    3.506 |    3.905 |    4.154 |    4.342 |   0.162 |   6.27x |     240.7 |      0 B |   0 |       736 | B=16/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.37 L3M=1.5% (R=13)
+Legio.FuzzySugeno           |    3.548 |    3.508 |    3.908 |    4.098 |    4.813 |   0.166 |   6.22x |     244.0 |      0 B |   0 |       801 | B=25/T=16/C/1/A0/Sp498/Cf=0.77 | IPC=1.37 L3M=1.6% (R=13)
+Legio.OrderedFuzzyNumbers   |    3.525 |    3.504 |    3.897 |    4.046 |    4.508 |   0.164 |   6.26x |     247.1 |      0 B |   0 |       961 | B=16/T=16/C/1/A0/Sp497/Cf=0.94 | IPC=1.37 L3M=1.1% (R=13)
+Legio.ContextualBandit      |    3.434 |    3.430 |    3.923 |    4.343 |    4.970 |   0.268 |   6.43x |     230.2 |      0 B |   0 |     2,768 | B=28/T=16/C/1/A0/Sp512/Cf=0.27 | IPC=1.65 L3M=1.1% (R=13)
+Legio.OnlineLinUcb          |    3.258 |    3.200 |    3.587 |    4.319 |    4.735 |   0.233 |   6.78x |     231.5 |      0 B |   0 |     8,700 | B=26/T=16/C/1/A0/Sp505/Cf=0.40 | IPC=2.61 L3M=0.8% (R=12)
+  Environment Telemetry : HostBgCPU: avg 1.5% / max 2.9% | CPU Clock: min 4825 / avg 5046 / max 5340 MHz (samples=38)
+
+--- 9. Cloth PBD 256x256 Red-Black Solver (65,536 vertices, 260k constraints, 10 SEQUENTIAL DAG PHASES/frame) (480 parallel frames / 40 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |    2.373 |    2.325 |    2.477 |    3.065 |    3.396 |   0.174 |   1.00x |     326.3 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    0.552 |    0.523 |    0.838 |    1.024 |    1.532 |   0.156 |   4.30x |     976.7 |  23192 B |   0 |         - | TPL chunked range
+Parallel.ForEach            |    0.405 |    0.383 |    0.510 |    0.703 |    0.917 |   0.067 |   5.86x |    1421.7 |  22272 B |   1 |         - | Partitioner.Create
+TPL.TaskDag                 |    0.457 |    0.442 |    0.559 |    0.816 |    1.275 |   0.074 |   5.19x |    1225.3 | 165984 B |   2 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    0.445 |    0.426 |    0.553 |    0.761 |    1.014 |   0.066 |   5.33x |    1314.6 |  26640 B |   0 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    0.464 |    0.396 |    0.879 |    1.217 |    2.011 |   0.194 |   5.11x |     821.8 |      0 B |   0 |     3,149 | B=508/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.84 L3M=6.7% (R=4)
+Legio.FuzzySugeno           |    0.391 |    0.334 |    0.633 |    1.193 |    1.516 |   0.169 |   6.08x |     838.1 |      0 B |   0 |    13,411 | B=508/T=16/C/1/A0/Sp1991/Cf=0.15 | IPC=2.19 L3M=6.7% (R=4)
+Legio.OrderedFuzzyNumbers   |    0.375 |    0.327 |    0.555 |    1.191 |    2.163 |   0.166 |   6.34x |     839.4 |      0 B |   0 |    13,717 | B=508/T=16/C/H/A0/Sp2033/Cf=0.25 | IPC=2.13 L3M=8.0% (R=3)
+Legio.ContextualBandit      |    0.659 |    0.612 |    0.908 |    1.299 |    1.891 |   0.166 |   3.60x |     769.6 |      0 B |   0 |    10,171 | B=508/T=16/C/1/A0/Sp1536/Cf=0.26 | IPC=1.31 L3M=6.6% (R=6)
+Legio.OnlineLinUcb          |    0.695 |    0.643 |    1.022 |    1.527 |    2.176 |   0.227 |   3.41x |     654.9 |      0 B |   0 |    17,741 | B=2032/T=4/I/H/A0/Sp1978/Cf=0.69 | IPC=1.23 L3M=7.9% (R=6)
+  Environment Telemetry : HostBgCPU: avg 1.6% / max 2.5% | CPU Clock: min 4830 / avg 5011 / max 5141 MHz (samples=16)
+
+--- 10. 3D SPH Dam-Break Fluid (12,288 particles, 6 cohorts, 5 DAG phases, 27-cell L3 cache gather + density skew) (200 parallel frames / 20 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |   48.038 |   48.103 |   48.311 |   48.354 |   48.365 |   0.213 |   1.00x |      20.7 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |    7.489 |    7.660 |    8.716 |    9.032 |    9.247 |   1.002 |   6.41x |     110.7 |  14841 B |   0 |         - | TPL chunked range
+Parallel.ForEach            |    5.713 |    5.815 |    6.480 |    6.582 |    6.914 |   0.686 |   8.41x |     151.9 |  14470 B |   0 |         - | Partitioner.Create
+TPL.TaskDag                 |    5.482 |    5.517 |    6.603 |    7.071 |    7.334 |   0.729 |   8.76x |     141.4 |  99508 B |   0 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |    5.457 |    5.537 |    6.722 |    7.287 |    7.444 |   0.737 |   8.80x |     137.2 |  15944 B |   0 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |    5.216 |    5.373 |    6.186 |    6.406 |    6.669 |   0.798 |   9.21x |     156.1 |      0 B |   0 |    18,141 | B=79/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.21 L3M=0.3% (R=19)
+Legio.FuzzySugeno           |    5.098 |    5.322 |    6.023 |    6.515 |    6.886 |   0.766 |   9.42x |     153.5 |      0 B |   0 |     9,178 | B=78/T=16/I/1/A0/Sp1242/Cf=0.15 | IPC=1.20 L3M=0.2% (R=19)
+Legio.OrderedFuzzyNumbers   |    5.045 |    5.240 |    6.041 |    6.563 |    7.281 |   0.773 |   9.52x |     152.4 |      0 B |   0 |    14,678 | B=35/T=16/I/1/A0/Sp1239/Cf=0.63 | IPC=1.23 L3M=0.2% (R=19)
+Legio.ContextualBandit      |    5.365 |    5.257 |    8.139 |    8.361 |    8.944 |   1.354 |   8.95x |     119.6 |      0 B |   0 |    31,463 | B=27/T=16/I/H/A0/Sp2048/Cf=0.41 | IPC=1.36 L3M=0.3% (R=20)
+Legio.OnlineLinUcb          |    6.174 |    6.438 |    7.765 |    8.047 |    8.168 |   1.176 |   7.78x |     124.3 |      0 B |   0 |    41,723 | B=83/T=12/C/1/A1/Sp759/Cf=0.81 | IPC=1.30 L3M=0.3% (R=23)
+  Environment Telemetry : HostBgCPU: avg 1.3% / max 4.0% | CPU Clock: min 4128 / avg 4893 / max 5340 MHz (samples=58)
+
+--- 11. Deep-Zoom Mandelbrot 2048-iter Fractal (384x216 = 82,944 px, ~500x asymmetric spatial skew + 2-phase DAG) (200 parallel frames / 20 serial ref frames) ---
+Scheduler                   |  Mean ms |   Med ms |   P95 ms |   P99 ms |   Max ms |  StdDev | Speedup | 1%Low FPS |  Alloc/f | GC0 |    Steals | Details / Converged Strategy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |  147.931 |  147.810 |  148.790 |  149.061 |  149.128 |   0.415 |   1.00x |       6.7 |      0 B |   0 |         - | 1-thread reference
+Parallel.For                |   13.425 |   13.351 |   14.467 |   15.026 |   15.123 |   0.494 |  11.02x |      66.6 |   4851 B |   0 |         - | TPL chunked range
+Parallel.ForEach            |   11.750 |   11.652 |   12.926 |   13.669 |   14.207 |   0.618 |  12.59x |      73.2 |   7061 B |   0 |         - | Partitioner.Create
+TPL.TaskDag                 |   11.381 |   11.201 |   12.660 |   13.999 |   14.334 |   0.683 |  13.00x |      71.4 |  49703 B |   0 |         - | Task.Run + WaitAll
+ThreadPool.Queue            |   11.804 |   11.652 |   13.342 |   14.186 |   14.485 |   0.804 |  12.53x |      70.5 |   7952 B |   0 |         - | UnsafeQueueWorkItem
+Legio.StaticHeuristic       |   10.413 |   10.317 |   10.834 |   11.991 |   12.818 |   0.336 |  14.21x |      83.4 |      0 B |   0 |    42,813 | B=104/T=16/C/1/A0/Sp1024/Cf=0.75 | IPC=1.28 L3M=10.0% (R=38)
+Legio.FuzzySugeno           |   10.449 |   10.410 |   10.872 |   11.148 |   11.435 |   0.212 |  14.16x |      89.7 |      0 B |   0 |    30,059 | B=170/T=16/I/1/A0/Sp498/Cf=0.15 | IPC=1.28 L3M=10.0% (R=38)
+Legio.OrderedFuzzyNumbers   |   10.374 |   10.316 |   10.796 |   11.272 |   12.329 |   0.248 |  14.26x |      88.7 |      0 B |   0 |    44,157 | B=107/T=16/I/1/A0/Sp496/Cf=0.80 | IPC=1.28 L3M=10.6% (R=38)
+Legio.ContextualBandit      |   11.455 |   10.440 |   19.699 |   20.317 |   21.751 |   2.550 |  12.91x |      49.2 |      0 B |   0 |    50,327 | B=115/T=16/C/1/A0/Sp1024/Cf=0.32 | IPC=1.28 L3M=13.2% (R=42)
+Legio.OnlineLinUcb          |   11.029 |   10.568 |   12.759 |   12.962 |   13.124 |   0.892 |  13.41x |      77.1 |      0 B |   0 |    54,062 | B=81/T=16/I/1/A0/Sp1006/Cf=0.83 | IPC=1.28 L3M=9.2% (R=41)
+  Environment Telemetry : HostBgCPU: avg 1.7% / max 4.3% | CPU Clock: min 4933 / avg 5094 / max 5336 MHz (samples=115)
+
+====================================================================================================================
+  6. TIME-SERIES ADAPTATION & FRAME-PACING TIMELINE (12 CHRONOLOGICAL WINDOWS)
+====================================================================================================================
+--- A. Non-Stationary Dynamic Load Wave (768 frames -> 12 windows) ---
+Scheduler                   |  Med ms | Spk>1.5x | Spk>2.0x |    CV% | 12 Chronological Window Means (ms): W1 .. W12
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+Parallel.For                |   1.313 |       61 |       28 |  55.8% | [1.04, 1.41, 1.06, 1.46, 0.86, 1.24, 0.85, 1.30, 1.06, 1.46, 1.07, 1.54]
+Parallel.ForEach            |   1.021 |        4 |        0 |  44.2% | [0.78, 1.05, 0.78, 0.95, 0.67, 0.89, 0.66, 0.93, 0.78, 1.07, 0.81, 1.08]
+TPL.TaskDag                 |   0.885 |       24 |        3 |  45.2% | [0.73, 0.96, 0.70, 0.92, 0.64, 0.84, 0.60, 0.93, 0.69, 1.01, 0.70, 1.02]
+Legio.StaticHeuristic       |   0.918 |       43 |        4 |  48.0% | [0.78, 0.95, 0.77, 0.86, 0.67, 0.78, 0.66, 0.86, 0.76, 0.94, 0.80, 0.94]
+Legio.FuzzySugeno           |   0.826 |       60 |        7 |  48.4% | [0.80, 0.95, 0.69, 0.86, 0.66, 0.76, 0.66, 0.77, 0.70, 0.87, 0.69, 0.88]
+Legio.OrderedFuzzyNumbers   |   0.829 |       55 |       15 |  50.3% | [0.77, 0.92, 0.69, 0.85, 0.76, 0.78, 0.61, 0.81, 0.69, 0.87, 0.70, 0.81]
+Legio.ContextualBandit      |   0.910 |      113 |       59 |  57.4% | [1.10, 0.95, 0.83, 0.87, 0.65, 0.78, 0.61, 1.04, 1.23, 1.08, 0.77, 0.94]
+Legio.OnlineLinUcb          |   0.976 |      176 |        6 |  52.1% | [0.74, 0.93, 0.71, 0.83, 0.61, 0.82, 0.84, 1.23, 1.26, 1.46, 1.10, 1.42]
+  Environment Telemetry : HostBgCPU: avg 1.6% / max 3.8% | CPU Clock: min 4738 / avg 4900 / max 5189 MHz (samples=26)
+
+--- B. Multi-Agent A* Maze Pathfinding (240 frames -> 12 windows) ---
+Scheduler                   |  Med ms | Spk>1.5x | Spk>2.0x |    CV% | 12 Chronological Window Means (ms): W1 .. W12
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+Parallel.For                |   4.666 |        0 |        0 |   5.6% | [4.74, 4.86, 4.70, 4.70, 4.72, 4.71, 4.74, 4.78, 4.64, 4.68, 4.65, 4.67]
+Parallel.ForEach            |   3.619 |        0 |        0 |   6.9% | [3.74, 3.69, 3.75, 3.73, 3.67, 3.74, 3.64, 3.76, 3.66, 3.63, 3.66, 3.82]
+TPL.TaskDag                 |   3.108 |        0 |        0 |   5.8% | [3.11, 3.17, 3.17, 3.12, 3.07, 3.20, 3.15, 3.26, 3.12, 3.16, 3.14, 3.15]
+Legio.StaticHeuristic       |   2.480 |        1 |        0 |   7.0% | [2.63, 2.50, 2.47, 2.49, 2.52, 2.51, 2.57, 2.58, 2.50, 2.49, 2.51, 2.56]
+Legio.FuzzySugeno           |   2.584 |        1 |        0 |  10.4% | [2.75, 2.79, 2.76, 2.72, 2.58, 2.67, 2.66, 2.67, 2.62, 2.71, 2.66, 2.62]
+Legio.OrderedFuzzyNumbers   |   2.592 |        0 |        0 |   9.6% | [2.75, 2.62, 2.73, 2.75, 2.67, 2.64, 2.62, 2.67, 2.61, 2.62, 2.68, 2.61]
+Legio.ContextualBandit      |   2.637 |        6 |        1 |  17.2% | [2.56, 2.52, 2.53, 3.18, 2.97, 2.78, 2.87, 3.09, 3.79, 2.52, 2.59, 2.53]
+Legio.OnlineLinUcb          |   2.836 |        3 |        0 |  13.0% | [2.74, 2.77, 2.87, 3.01, 3.18, 3.32, 2.70, 2.60, 2.70, 2.99, 2.82, 2.77]
+  Environment Telemetry : HostBgCPU: avg 1.6% / max 4.0% | CPU Clock: min 4779 / avg 4956 / max 5217 MHz (samples=29)
+
+--- C. Cloth PBD 10-Phase Sequential DAG (480 frames -> 12 windows) ---
+Scheduler                   |  Med ms | Spk>1.5x | Spk>2.0x |    CV% | 12 Chronological Window Means (ms): W1 .. W12
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+Parallel.For                |   0.412 |       41 |        3 |  20.8% | [0.51, 0.48, 0.46, 0.45, 0.45, 0.46, 0.44, 0.46, 0.44, 0.47, 0.48, 0.48]
+Parallel.ForEach            |   0.375 |       14 |        3 |  15.6% | [0.41, 0.39, 0.40, 0.38, 0.38, 0.40, 0.40, 0.41, 0.39, 0.39, 0.41, 0.38]
+TPL.TaskDag                 |   0.458 |       11 |        2 |  14.5% | [0.51, 0.46, 0.47, 0.47, 0.46, 0.48, 0.46, 0.46, 0.48, 0.45, 0.48, 0.47]
+Legio.StaticHeuristic       |   0.601 |       19 |       13 |  22.5% | [0.70, 0.65, 0.63, 0.62, 0.63, 0.66, 0.64, 0.64, 0.64, 0.64, 0.64, 0.65]
+Legio.FuzzySugeno           |   0.315 |       53 |       23 |  48.9% | [0.38, 0.37, 0.34, 0.38, 0.36, 0.37, 0.38, 0.35, 0.34, 0.37, 0.35, 0.42]
+Legio.OrderedFuzzyNumbers   |   0.361 |       40 |       19 |  34.2% | [0.45, 0.45, 0.42, 0.41, 0.41, 0.39, 0.41, 0.38, 0.38, 0.40, 0.41, 0.43]
+Legio.ContextualBandit      |   0.317 |       59 |       25 |  47.6% | [0.36, 0.41, 0.37, 0.36, 0.36, 0.35, 0.39, 0.37, 0.34, 0.38, 0.43, 0.37]
+Legio.OnlineLinUcb          |   0.382 |       49 |       26 |  43.2% | [0.38, 0.36, 0.37, 0.39, 0.46, 0.45, 0.42, 0.49, 0.48, 0.47, 0.43, 0.48]
+  Environment Telemetry : HostBgCPU: avg 1.8% / max 2.6% | CPU Clock: min 4755 / avg 4937 / max 5148 MHz (samples=10)
+
+--- D. Deep-Zoom Mandelbrot 2048-iter (240 frames -> 12 windows) ---
+Scheduler                   |  Med ms | Spk>1.5x | Spk>2.0x |    CV% | 12 Chronological Window Means (ms): W1 .. W12
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+Parallel.For                |  13.358 |        0 |        0 |   3.3% | [13.50, 13.45, 13.32, 13.35, 13.29, 13.27, 13.51, 13.27, 13.36, 13.34, 13.42, 13.44]
+Parallel.ForEach            |  11.621 |        0 |        0 |   6.3% | [11.62, 11.60, 11.73, 11.66, 12.33, 11.64, 11.67, 12.38, 11.60, 11.77, 11.75, 11.83]
+TPL.TaskDag                 |  11.247 |        0 |        0 |   5.7% | [11.46, 11.31, 11.35, 11.40, 11.31, 11.29, 11.04, 11.41, 11.24, 12.05, 11.44, 11.34]
+Legio.StaticHeuristic       |  10.307 |        0 |        0 |   2.1% | [10.37, 10.40, 10.52, 10.32, 10.30, 10.32, 10.32, 10.48, 10.32, 10.32, 10.32, 10.36]
+Legio.FuzzySugeno           |  10.398 |        0 |        0 |   2.3% | [10.42, 10.55, 10.52, 10.33, 10.59, 10.45, 10.41, 10.38, 10.43, 10.51, 10.40, 10.39]
+Legio.OrderedFuzzyNumbers   |  10.254 |        0 |        0 |   2.0% | [10.28, 10.31, 10.29, 10.26, 10.30, 10.28, 10.28, 10.42, 10.27, 10.25, 10.28, 10.37]
+Legio.ContextualBandit      |  10.401 |       15 |        1 |  21.1% | [10.38, 13.77, 10.34, 11.51, 10.33, 10.68, 11.06, 12.39, 10.82, 12.22, 10.75, 10.63]
+Legio.OnlineLinUcb          |  10.404 |        7 |        0 |  15.7% | [10.76, 13.67, 10.77, 11.26, 10.30, 11.35, 10.37, 11.64, 11.29, 10.33, 10.30, 10.39]
+  Environment Telemetry : HostBgCPU: avg 1.9% / max 5.4% | CPU Clock: min 4897 / avg 5083 / max 5339 MHz (samples=93)
+
+====================================================================================================================
+  7. EXECUTIVE CROSS-SCENARIO AGGREGATED SUMMARY (ALL 11 BENCHMARKS)
+====================================================================================================================
+Scheduler                   | GeoMean Speedup | Avg Mean ms | Avg P99 ms | GeoMean 1%Low FPS |  Avg CV% | Avg Alloc/f | Best Mean | Best P99
+------------------------------------------------------------------------------------------------------------------------------------------------
+Serial                      |           1.00x |      29.853 |     31.220 |              62.0 |     7.1% |         0 B |         0 |        0
+Parallel.For                |           6.09x |       3.773 |      5.162 |             278.2 |    21.4% |      9575 B |         0 |        0
+Parallel.ForEach            |           7.74x |       3.148 |      3.821 |             398.4 |    14.2% |     10321 B |         0 |        3
+TPL.TaskDag                 |           8.08x |       3.037 |      3.833 |             390.2 |    15.2% |     76921 B |         0 |        1
+ThreadPool.Queue            |           8.06x |       3.072 |      3.882 |             387.6 |    14.8% |     12334 B |         0 |        2
+Legio.StaticHeuristic       |           8.31x |       2.831 |      3.714 |             356.7 |    20.8% |         0 B |         2 |        1
+Legio.FuzzySugeno           |           8.78x |       2.812 |      3.584 |             365.4 |    23.4% |         0 B |         2 |        2
+Legio.OrderedFuzzyNumbers   |           8.74x |       2.794 |      3.663 |             360.3 |    22.3% |         0 B |         4 |        1
+Legio.ContextualBandit      |           7.65x |       3.003 |      4.825 |             310.1 |    24.1% |         0 B |         0 |        0
+Legio.OnlineLinUcb          |           7.61x |       3.006 |      4.061 |             324.6 |    21.8% |         0 B |         3 |        1
+
+Global Environment : HostBgCPU: avg 1.5% / max 5.4% | CPU Clock: min 4128 / avg 4995 / max 5340 MHz (samples=622)
+Total Suite Wall-Clock Duration : 148.39 s
+
+Integrity & Environment Warnings:
+  [WARN] Running on powersave policy (Governor: powersave | EPP: balance_performance) — consider switching to performance mode for thesis runs
+
+[DONE] Benchmark log successfully written to: /home/milosz/RiderProjects/Legio/publish/linux-x64/legio-benchmark-monster-core-linux-x64-20261227-180007.log
+[DONE] Structured JSON report written to: /home/milosz/RiderProjects/Legio/publish/linux-x64/legio-benchmark-monster-core-linux-x64-20261227-180007.json

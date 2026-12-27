@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doc>
+<assembly><name>Legio.Haruspex</name></assembly>
+<members>
+<member name="M:Legio.Haruspex.OrderedFuzzyNumber.Spread">
+<summary>
+ Support width |G0 - F0| capturing uncertainty spread.
+</summary>
+</member>
+<member name="M:Legio.Haruspex.OrderedFuzzyNumber.Orientation">
+<summary>
+ +1.0 for positive orientation (rising trend), -1.0 for negative orientation (falling trend).
+</summary>
+</member>
+<member name="M:Legio.Haruspex.OrderedFuzzyNumber.Defuzzify">
+<summary>
+ Defuzzified crisp value (average of the 4 vertices).
+</summary>
+</member>
+<member name="T:Legio.Haruspex.OrderedFuzzyNumber">
+ <summary>
+ Kosiński's Ordered Fuzzy Number (OFN) in trapezoidal linear representation (F0, F1, G1, G0).
+ Orientation (Positive when G0 &gt;= F0, Negative when G0 &lt; F0) encodes the dynamic trend direction
+ of a metric (e.g., rising vs falling per-item cost, throughput, or barrier wait).
+ </summary>
+</member>
+<member name="M:Legio.Haruspex.TriangularFuzzyNumber.RelativeWidth">
+<summary>
+ Relative fuzziness spread in [0, +inf); smaller means higher certainty.
+</summary>
+</member>
+<member name="M:Legio.Haruspex.TriangularFuzzyNumber.Defuzzify">
+<summary>
+ Center-of-gravity defuzzification (centroid of a triangle).
+</summary>
+</member>
+<member name="T:Legio.Haruspex.TriangularFuzzyNumber">
+ <summary>
+ Triangular Fuzzy Number (TFN): (Low, Mode, High) with Low &lt;= Mode &lt;= High.
+ Value type used to model noisy timing measurements and uncertainty without heap allocation.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.WindowFeatures">
+ <summary>
+ Extracted Option A feature vector passed to all Haruspex inference models (stack-only struct, 0 B GC).
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.CohortWindow">
+ <summary>
+ Pre-allocated per-cohort window accumulator (zero allocation during inference).
+ Captures all Option A telemetry features including barrier wait and spatial half-ticks.
+ </summary>
+</member>
+<member name="P:Legio.Haruspex.OraculumEngine.Model">
+<summary>
+ Active ML model used by this engine instance.
+</summary>
+</member>
+<member name="P:Legio.Haruspex.OraculumEngine.InitialBatchSize">
+<summary>
+ Configured initial fallback batch size.
+</summary>
+</member>
+<member name="M:Legio.Haruspex.OraculumEngine.Evaluate(Legio.Protocol.Topologia@,Legio.Protocol.SystemTelemetry@,System.ReadOnlySpan{Legio.Protocol.Tessera},System.Span{Legio.Protocol.Strategia},System.Span{System.Byte})">
+ <summary>
+ Evaluates a periodic window of telemetry tablets alongside OS/PMU SystemTelemetry
+ and writes updated per-Cohort strategies. Strictly zero heap allocations.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.OraculumEngine">
+ <summary>
+ Isolated, zero-allocation Haruspex ML Oracle Engine owned by a single Legatus instance.
+ Aggregates Option A telemetry tablets per Cohort and dispatches inference to the selected model:
+   0. StaticHeuristic     - Analytical baseline (control group: Contiguous / StealOne / fixed spin)
+   1. FuzzySugeno         - TFN + Online-Adaptive Takagi-Sugeno FIS (Soft Computing)
+   2. OrderedFuzzyNumbers - Kosiński's OFN trend-aware controller (Soft Computing)
+   3. ContextualBandit    - Discounted UCB1 Multi-Armed Bandit (Tabular Online RL)
+   4. OnlineLinUcb        - Discounted Linear Contextual Bandit / Online Ridge Regression
+                            trained via Sherman-Morrison Recursive Least Squares (Classical Online ML)
+ </summary>
+</member>
+<member name="M:Legio.Haruspex.FuzzyMath.computeAffinityHint(System.Int32,System.Int32,System.Double,System.Double,System.Double,System.Boolean)">
+<summary>
+ Selects hardware thread-pinning directive (Option B.3).
+</summary>
+</member>
+<member name="M:Legio.Haruspex.FuzzyMath.computeSpinBudget(System.Double,System.Double,System.Double)">
+<summary>
+ Selects adaptive busy-spin budget before OS parking (Option B.4).
+</summary>
+</member>
+<member name="M:Legio.Haruspex.FuzzyMath.computeSafeThreads(System.Int32,System.Double,System.Double,System.Double,System.Double,System.Boolean,System.Int32,System.Int32)">
+<summary>
+ Computes safe thread count honoring workload size, EXTERNAL CPU contention (Option A.3),
+ and hardware PMU memory-bandwidth saturation (Option A.2) without self-oscillating on own CPU load.
+</summary>
+</member>
+<member name="M:Legio.Haruspex.FuzzyMath.rightShoulder(System.Double,System.Double,System.Double)">
+<summary>
+ Right-shoulder trapezoidal membership function (0 for x &amp;lt;= a, linearly rises to 1 at b).
+</summary>
+</member>
+<member name="M:Legio.Haruspex.FuzzyMath.leftShoulder(System.Double,System.Double,System.Double)">
+<summary>
+ Left-shoulder trapezoidal membership function (1 for x &amp;lt;= a, linearly falls to 0 at b).
+</summary>
+</member>
+<member name="M:Legio.Haruspex.FuzzyMath.triMembership(System.Double,System.Double,System.Double,System.Double)">
+<summary>
+ Triangular membership function mu(x; a, b, c) in [0, 1].
+</summary>
+</member>
+<member name="T:Legio.Haruspex.FuzzyMath">
+ <summary>
+ Shared zero-allocation fuzzy membership functions and hardware-aware scheduling helpers.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Models.FuzzySugenoModel">
+ <summary>
+ MODEL 1: FuzzySugeno — Triangular Fuzzy Numbers (TFN) + Online-Adaptive Takagi-Sugeno FIS (Soft Computing).
+ Pre-allocates all per-cohort state once at startup for strictly 0 B GC allocation during evaluation.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Models.FuzzySugenoState">
+ <summary>
+ Per-cohort state for Model 1: Triangular Fuzzy Numbers + Online-Adaptive Takagi-Sugeno FIS.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Models.OrderedFuzzyModel">
+ <summary>
+ MODEL 2: OrderedFuzzyNumbers — Kosiński's OFN controller tracking uncertainty and directional trends
+ across three oriented quantities (Cost, Throughput, BarrierWait) with Option A+B control levers.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Models.OfnState">
+ <summary>
+ Per-cohort state for Model 2: Kosiński's Ordered Fuzzy Numbers (OFN) trend-aware controller.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Models.ContextualBanditModel">
+ <summary>
+ MODEL 3: ContextualBandit — Zero-Allocation Discounted UCB1 Multi-Armed Bandit (Tabular Online RL)
+ over 8 structured Option B strategy profiles.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Models.BanditState">
+ <summary>
+ Per-cohort metadata for Model 3: Zero-Allocation Discounted UCB1 Bandit.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Models.OnlineLinUcbModel">
+ <summary>
+ MODEL 4: OnlineLinUcb — Classical Online Machine Learning (Discounted Disjoint LinUCB, Li et al. WWW 2010).
+ Trains per-arm Online Ridge Regression models via exact Sherman-Morrison Recursive Least Squares (O(d^2))
+ over 10 normalized Option A telemetry features and 6 orthogonal Option B strategy profiles, with 0 B GC.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Models.LinUcbState">
+ <summary>
+ Per-cohort metadata for Model 4: Classical Online ML (Discounted LinUCB / Online Ridge Regression RLS).
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Models.StaticHeuristicModel">
+ <summary>
+ MODEL 0: StaticHeuristic — Deterministic analytical baseline (control group).
+ Uses fixed Option B defaults (Contiguous partitioning, StealOne, AffinityMode.None, fixed Spin=1024)
+ so adaptive ML models can be scientifically benchmarked against a non-learning control baseline.
+ </summary>
+</member>
+<member name="M:Legio.Haruspex.Oracle.createEngine(System.Int32,Legio.Protocol.OraculumModel,System.Int32,System.Int32)">
+ <summary>
+ Creates an isolated per-Legatus OraculumEngine configured for the requested ML model.
+ </summary>
+</member>
+<member name="T:Legio.Haruspex.Oracle">
+ <summary>
+ Factory module discovered by Legio.Core via one-time reflection at Legatus startup.
+ </summary>
+</member>
+</members>
+</doc>
